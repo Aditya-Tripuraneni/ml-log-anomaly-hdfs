@@ -11,47 +11,49 @@
     "val": 57507,
     "test": 115013
   },
-  "train_sessions_used": 50000,
+  "train_sessions_used": 402541,
   "trained_on_labels": false,
+  "params_source": "results/metrics/deeplog_lstm_tuning.json",
+  "device": "cuda",
   "hyperparameters": {
-    "window": 10,
+    "window": 20,
     "embed_dim": 16,
-    "hidden_size": 64,
-    "num_layers": 2,
+    "hidden_size": 128,
+    "num_layers": 1,
     "epochs": 10,
     "batch_size": 1024,
     "learning_rate": 0.001,
     "loss": "cross-entropy (next event)",
     "optimizer": "Adam"
   },
-  "event_types_seen_in_training": 28,
+  "event_types_seen_in_training": 29,
   "train_loss_per_epoch": [
-    0.5454421919812529,
-    0.2830983424830708,
-    0.26819274050415876,
-    0.26270083322199705,
-    0.25956615290303514,
-    0.2575498401641092,
-    0.25606929660300515,
-    0.2548878435071424,
-    0.25393119435774597,
-    0.25331168483223504
+    0.28019472577926235,
+    0.24848919016254556,
+    0.24664055161003146,
+    0.24581522631349345,
+    0.24532610522959047,
+    0.24498780121110658,
+    0.2447784777699866,
+    0.24461394344330747,
+    0.24441732928840917,
+    0.24433074579005779
   ],
-  "train_seconds": 272.2,
+  "train_seconds": 181.9,
   "score": "max -log P(next token) over the session, end-of-session token included",
-  "f1_threshold_from_val": 4.983778953552246,
+  "f1_threshold_from_val": 5.04520845413208,
   "metrics": {
     "val": {
-      "precision": 0.4830253545337344,
-      "recall": 0.667458432304038,
-      "f1": 0.5604587384692097,
-      "pr_auc": 0.46850976958134727
+      "precision": 0.5288065843621399,
+      "recall": 0.7630641330166271,
+      "f1": 0.6246961594555177,
+      "pr_auc": 0.5053589745643348
     },
     "test": {
-      "precision": 0.4757426800598418,
-      "recall": 0.6609263657957245,
-      "f1": 0.5532496582577358,
-      "pr_auc": 0.47148977741957476
+      "precision": 0.5143776392519606,
+      "recall": 0.7595011876484561,
+      "f1": 0.6133557127442752,
+      "pr_auc": 0.5062618258914928
     }
   },
   "ablation_topk_rank": {
@@ -59,17 +61,17 @@
     "top_k_from_val": 5,
     "metrics": {
       "val": {
-        "precision": 0.5020325203252033,
-        "recall": 0.14667458432304037,
-        "f1": 0.2270220588235294,
-        "pr_auc": 0.11156569213059574
+        "precision": 0.5041782729805014,
+        "recall": 0.10748218527315914,
+        "f1": 0.17719040626529614,
+        "pr_auc": 0.1007017785717637
       },
       "test": {
-        "precision": 0.4782608695652174,
-        "recall": 0.13064133016627077,
-        "f1": 0.20522388059701493,
-        "pr_auc": 0.10671581841992704
+        "precision": 0.4752475247524752,
+        "recall": 0.0997624703087886,
+        "f1": 0.1649079754601227,
+        "pr_auc": 0.09661941368961274
       }
     }
   }
-}
+}

@@ -2,6 +2,7 @@ import inspect
 
 import numpy as np
 import pytest
+import torch
 from sklearn.metrics import average_precision_score
 
 from hdfs_log_anomaly.data import PREPROCESSED_DIR, load_sessions, make_splits
@@ -11,6 +12,7 @@ from hdfs_log_anomaly.models.deeplog_lstm import (
     PAD,
     UNSEEN_SURPRISE,
     make_windows,
+    pick_device,
     scores,
     train,
 )
@@ -101,6 +103,27 @@ def test_topk_rank_scores_also_detect_out_of_order_events(synthetic_model):
 def test_detects_out_of_order_events_on_held_out_data(synthetic_model):
     sequences, y = synthetic_sequences(seed=1)
     assert average_precision_score(y, scores(synthetic_model, sequences)) > 0.9
+
+
+def test_custom_window_and_size_train_and_score():
+    sequences, _ = synthetic_sequences(n=100, seed=4)
+    model = train(sequences, n_sessions=None, epochs=1, window=5, hidden_size=32, num_layers=1)
+    assert model.window == 5
+    assert model.params["hidden_size"] == 32 and model.params["num_layers"] == 1
+    assert model.net.lstm.hidden_size == 32 and model.net.lstm.num_layers == 1
+    assert scores(model, sequences).shape == (100,)
+
+
+def test_n_sessions_none_uses_every_session():
+    """Event 7 appears in only one session, so it is known only if that session was used."""
+    sequences, _ = synthetic_sequences(n=100, seed=5)
+    sequences[-1] = np.array([22, 7, 21])
+    assert 7 in train(sequences, n_sessions=None, epochs=1).event_ids
+    assert 7 not in train(sequences, n_sessions=10, epochs=1, random_state=0).event_ids
+
+
+def test_pick_device_returns_a_torch_device():
+    assert isinstance(pick_device(), torch.device)
 
 
 @needs_data

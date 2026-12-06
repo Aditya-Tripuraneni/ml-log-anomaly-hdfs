@@ -33,6 +33,8 @@ data/processed/*
 *.pkl
 *.joblib
 *.npz
+# Shared per-session test scores (McNemar tests, CIs) are committed.
+!results/scores/*.npz
 *.npy
 *.xgb
 models/checkpoints/
@@ -84,3 +86,4 @@ Thumbs.db
 *.fdb_latexmk
 *.fls
 *.synctex.gz
+logs/
