@@ -1,6 +1,12 @@
 """Run the DeepLog-style LSTM end to end and save its metrics.
 
-Usage: uv run python scripts/run_deeplog_lstm.py
+Usage: uv run python scripts/run_deeplog_lstm.py [--params PATH] [--quick]
+
+  --params PATH  train with the "best" hyperparameters from a tuning JSON (e.g.
+                 results/metrics/deeplog_lstm_tuning.json) on the full training split.
+  --quick        smoke test: 2,000 sessions, 1 epoch. Results are not meaningful.
+
+Without flags it uses the module defaults on a 50,000-session subset.
 
 Steps: load sessions -> split -> ordered event sequences -> train the next-event LSTM on a
 random subset of train sessions (no labels) -> score every session by its most surprising
@@ -8,9 +14,13 @@ next token (-log P, end-of-session included) -> pick the F1 cutoff on validation
 once to test. The original DeepLog top-k rule is scored the same way as an ablation.
 """
 
+import argparse
+import inspect
 import json
 import time
 from pathlib import Path
+
+import numpy as np
 
 from hdfs_log_anomaly.data import SEED, SPLIT, load_sessions, make_splits
 from hdfs_log_anomaly.evaluation import best_f1_threshold, evaluate
@@ -21,14 +31,52 @@ from hdfs_log_anomaly.plots import plot_confusion_matrix
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 OUTPUT = RESULTS / "metrics" / "deeplog_lstm.json"
 FIGURES = RESULTS / "figures"
+SCORES = RESULTS / "scores" / "deeplog_lstm.npz"
+
+
+def load_params(path: Path) -> dict:
+    """The "best" hyperparameters from a tuning JSON, keeping only keys train() accepts."""
+    best = json.loads(path.read_text())["best"]
+    accepted = inspect.signature(dl.train).parameters
+    return {k: v for k, v in best.items() if k in accepted and k != "sequences"}
+
+
+def save_scores(test, test_scores: np.ndarray, threshold: float) -> None:
+    """Shared per-session test score file; predict anomaly when score >= threshold."""
+    SCORES.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(  # compressed: the file is committed for the McNemar tests
+        SCORES,
+        block_id=test.block_id.to_numpy().astype(str),
+        label=test.label.to_numpy().astype(np.int8),
+        score=test_scores.astype(np.float64),
+        threshold=np.float64(threshold),
+        model="deeplog_lstm",
+    )
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--params", type=Path, help="tuning JSON with a 'best' dict")
+    parser.add_argument("--quick", action="store_true", help="2,000 sessions, 1 epoch")
+    args = parser.parse_args()
+
+    if args.params:
+        params, source = {**load_params(args.params), "n_sessions": None}, str(args.params)
+    else:
+        params, source = {}, "module defaults"
+    if args.quick:
+        params.update(n_sessions=2_000, epochs=1)
+        source += " (--quick)"
+
     train_df, val, test = make_splits(load_sessions())
     y_val, y_test = val.label.to_numpy(), test.label.to_numpy()
 
+    train_seqs = event_sequences(train_df)
+    n_sessions = params.get("n_sessions", dl.TRAIN_SESSIONS)
+    sessions_used = len(train_seqs) if n_sessions is None else min(n_sessions, len(train_seqs))
+
     started = time.perf_counter()
-    model = dl.train(event_sequences(train_df), verbose=True)
+    model = dl.train(train_seqs, **params, verbose=True)
     train_seconds = time.perf_counter() - started
 
     val_seqs, test_seqs = event_sequences(val), event_sequences(test)
@@ -51,16 +99,12 @@ def main() -> None:
         "seed": SEED,
         "split": SPLIT,
         "split_sizes": {"train": len(train_df), "val": len(val), "test": len(test)},
-        "train_sessions_used": min(dl.TRAIN_SESSIONS, len(train_df)),
+        "train_sessions_used": sessions_used,
         "trained_on_labels": False,
+        "params_source": source,
+        "device": str(model.device),
         "hyperparameters": {
-            "window": dl.WINDOW,
-            "embed_dim": dl.EMBED_DIM,
-            "hidden_size": dl.HIDDEN_SIZE,
-            "num_layers": dl.NUM_LAYERS,
-            "epochs": dl.EPOCHS,
-            "batch_size": dl.BATCH_SIZE,
-            "learning_rate": dl.LEARNING_RATE,
+            **model.params,
             "loss": "cross-entropy (next event)",
             "optimizer": "Adam",
         },
@@ -78,6 +122,7 @@ def main() -> None:
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(results, indent=2))
+    save_scores(test, test_scores, threshold)
 
     plot_confusion_matrix(
         y_test, (test_scores >= threshold).astype(int),
@@ -91,7 +136,7 @@ def main() -> None:
     print(f"ablation, top-k rule (k = {int(topk_threshold)}):")
     for split, values in topk_metrics.items():
         print(f"{split:>4}: " + "  ".join(f"{k} {v:.4f}" for k, v in values.items()))
-    print(f"saved {OUTPUT}")
+    print(f"saved {OUTPUT} and {SCORES}")
 
 
 if __name__ == "__main__":

@@ -37,11 +37,17 @@ PAD = 0
 class NextEventLSTM(nn.Module):
     """Embedding -> stacked LSTM -> linear layer over the V known events plus EOS."""
 
-    def __init__(self, n_events: int):
+    def __init__(
+        self,
+        n_events: int,
+        embed_dim: int = EMBED_DIM,
+        hidden_size: int = HIDDEN_SIZE,
+        num_layers: int = NUM_LAYERS,
+    ):
         super().__init__()
-        self.embed = nn.Embedding(n_events + 3, EMBED_DIM, padding_idx=PAD)
-        self.lstm = nn.LSTM(EMBED_DIM, HIDDEN_SIZE, NUM_LAYERS, batch_first=True)
-        self.out = nn.Linear(HIDDEN_SIZE, n_events + 1)
+        self.embed = nn.Embedding(n_events + 3, embed_dim, padding_idx=PAD)
+        self.lstm = nn.LSTM(embed_dim, hidden_size, num_layers, batch_first=True)
+        self.out = nn.Linear(hidden_size, n_events + 1)
 
     def forward(self, windows: torch.Tensor) -> torch.Tensor:
         hidden, _ = self.lstm(self.embed(windows))
@@ -53,6 +59,8 @@ class DeepLogModel:
     net: NextEventLSTM
     event_ids: np.ndarray  # sorted event IDs seen in training; token = position + 1
     window: int = WINDOW
+    device: torch.device = torch.device("cpu")  # where net lives; scoring runs here too
+    params: dict = field(default_factory=dict)  # hyperparameters train() used
     train_losses: list[float] = field(default_factory=list)  # mean loss per epoch
 
     @property
@@ -91,14 +99,28 @@ def make_windows(token_seqs: list[np.ndarray], window: int = WINDOW):
     return windows.copy(), padded[target_pos], session_index
 
 
+def pick_device() -> torch.device:
+    """Use the GPU when one is available, else the CPU."""
+    return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+
 def train(
     sequences: list,
-    n_sessions: int = TRAIN_SESSIONS,
+    n_sessions: int | None = TRAIN_SESSIONS,
     epochs: int = EPOCHS,
+    window: int = WINDOW,
+    hidden_size: int = HIDDEN_SIZE,
+    num_layers: int = NUM_LAYERS,
+    learning_rate: float = LEARNING_RATE,
     random_state: int = RANDOM_STATE,
+    device: torch.device | None = None,
     verbose: bool = False,
 ) -> DeepLogModel:
-    """Fit the next-event LSTM on (a random subset of) training sequences. No labels."""
+    """Fit the next-event LSTM on (a random subset of) training sequences. No labels.
+
+    n_sessions=None trains on every sequence. device=None picks the GPU if there is one.
+    """
+    device = pick_device() if device is None else torch.device(device)
     rng = np.random.default_rng(random_state)
     torch.manual_seed(random_state)
 
@@ -107,18 +129,29 @@ def train(
         sequences = [sequences[i] for i in np.sort(chosen)]
 
     event_ids = np.array(sorted({e for s in sequences for e in s}))
-    model = DeepLogModel(NextEventLSTM(len(event_ids)), event_ids)
-    windows, targets, _ = make_windows([model.tokenize(s) for s in sequences], model.window)
-    X = torch.from_numpy(windows)
-    y = torch.from_numpy(targets - 1)  # tokens 1..V+1 -> classes 0..V (V = EOS)
+    net = NextEventLSTM(len(event_ids), hidden_size=hidden_size, num_layers=num_layers)
+    params = {
+        "window": window,
+        "embed_dim": EMBED_DIM,
+        "hidden_size": hidden_size,
+        "num_layers": num_layers,
+        "epochs": epochs,
+        "batch_size": BATCH_SIZE,
+        "learning_rate": learning_rate,
+    }
+    model = DeepLogModel(net.to(device), event_ids, window, device, params)
+    windows, targets, _ = make_windows([model.tokenize(s) for s in sequences], window)
+    # Move all data to the device once; batches are then just index lookups there.
+    X = torch.from_numpy(windows).to(device)
+    y = torch.from_numpy(targets - 1).to(device)  # tokens 1..V+1 -> classes 0..V (V = EOS)
 
-    optimizer = torch.optim.Adam(model.net.parameters(), lr=LEARNING_RATE)
+    optimizer = torch.optim.Adam(model.net.parameters(), lr=learning_rate)
     loss_fn = nn.CrossEntropyLoss()
-    generator = torch.Generator().manual_seed(random_state)
+    generator = torch.Generator().manual_seed(random_state)  # CPU, so shuffles match any device
 
     model.net.train()
     for epoch in range(epochs):
-        order = torch.randperm(len(X), generator=generator)
+        order = torch.randperm(len(X), generator=generator).to(device)
         total = 0.0
         for start in range(0, len(X), BATCH_SIZE):
             batch = order[start : start + BATCH_SIZE]
@@ -143,13 +176,14 @@ def event_surprise(model: DeepLogModel, windows: np.ndarray, targets: np.ndarray
     nll = np.empty(len(targets))
     for start in range(0, len(targets), 8 * BATCH_SIZE):
         stop = start + 8 * BATCH_SIZE
-        log_probs = torch.log_softmax(model.net(torch.from_numpy(windows[start:stop])), dim=1)
-        tgt = torch.from_numpy(targets[start:stop])
+        batch = torch.from_numpy(windows[start:stop]).to(model.device)
+        log_probs = torch.log_softmax(model.net(batch), dim=1)
+        tgt = torch.from_numpy(targets[start:stop]).to(model.device)
         known = tgt <= model.n_classes
         true = log_probs.gather(1, (tgt.clamp(max=model.n_classes) - 1).unsqueeze(1))
         rank = (log_probs > true).sum(dim=1)
-        ranks[start:stop] = torch.where(known, rank, model.n_classes).numpy()
-        nll[start:stop] = torch.where(known, -true.squeeze(1), UNSEEN_SURPRISE).numpy()
+        ranks[start:stop] = torch.where(known, rank, model.n_classes).cpu().numpy()
+        nll[start:stop] = torch.where(known, -true.squeeze(1), UNSEEN_SURPRISE).cpu().numpy()
     return ranks, nll
 
 
