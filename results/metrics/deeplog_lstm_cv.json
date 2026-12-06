@@ -1,0 +1,79 @@
+{
+  "model": "deeplog_lstm",
+  "seed": 42,
+  "n_splits": 5,
+  "sessions": 460048,
+  "trained_on_labels": false,
+  "params_source": "/nfs/u50/sagarh/ml-log-anomaly-hdfs/results/metrics/deeplog_lstm_tuning.json",
+  "device": "cuda",
+  "hyperparameters": {
+    "n_sessions": null,
+    "epochs": 10,
+    "window": 20,
+    "hidden_size": 128,
+    "num_layers": 1,
+    "learning_rate": 0.001,
+    "random_state": 42
+  },
+  "score": "max -log P(next token) over the session, end-of-session token included",
+  "folds": [
+    {
+      "precision": 0.39233797698364625,
+      "recall": 0.9617668893838159,
+      "f1": 0.5573241557324156,
+      "pr_auc": 0.41807013995562625,
+      "fold": 1,
+      "train_seconds": 144.5
+    },
+    {
+      "precision": 0.3953452527743527,
+      "recall": 0.9521158129175946,
+      "f1": 0.5587018078849924,
+      "pr_auc": 0.4463723026956409,
+      "fold": 2,
+      "train_seconds": 143.4
+    },
+    {
+      "precision": 0.3996142099340942,
+      "recall": 0.9227913882702301,
+      "f1": 0.5577117218171621,
+      "pr_auc": 0.46732997555499467,
+      "fold": 3,
+      "train_seconds": 143.4
+    },
+    {
+      "precision": 0.5536303630363036,
+      "recall": 0.4981440237564959,
+      "f1": 0.5244236029699101,
+      "pr_auc": 0.47895272065656463,
+      "fold": 4,
+      "train_seconds": 143.9
+    },
+    {
+      "precision": 0.4267863428370292,
+      "recall": 0.9001484780994803,
+      "f1": 0.5790353390639924,
+      "pr_auc": 0.4372963193777736,
+      "fold": 5,
+      "train_seconds": 143.6
+    }
+  ],
+  "summary": {
+    "precision": {
+      "mean": 0.4335428291130852,
+      "std": 0.06851042217632639
+    },
+    "recall": {
+      "mean": 0.8469933184855233,
+      "std": 0.1965263088125726
+    },
+    "f1": {
+      "mean": 0.5554393254936946,
+      "std": 0.01960935402757639
+    },
+    "pr_auc": {
+      "mean": 0.44960429164812005,
+      "std": 0.02414469306178855
+    }
+  }
+}
