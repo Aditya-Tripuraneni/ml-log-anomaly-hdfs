@@ -1,0 +1,48 @@
+{
+  "n_test": 115013,
+  "alpha": 0.05,
+  "correction": "Holm\u2013Bonferroni over the four supervised vs unsupervised pairs",
+  "note": "n_a_only = supervised correct and unsupervised wrong; n_b_only = unsupervised correct and supervised wrong",
+  "pairs": [
+    {
+      "supervised": "logistic_regression",
+      "unsupervised": "isolation_forest",
+      "n_a_only": 1170,
+      "n_b_only": 16,
+      "n_disagree": 1186,
+      "p_value": 0.0,
+      "p_value_holm": 0.0,
+      "significant_holm_0.05": true
+    },
+    {
+      "supervised": "logistic_regression",
+      "unsupervised": "deeplog_lstm",
+      "n_a_only": 3203,
+      "n_b_only": 23,
+      "n_disagree": 3226,
+      "p_value": 0.0,
+      "p_value_holm": 0.0,
+      "significant_holm_0.05": true
+    },
+    {
+      "supervised": "xgboost",
+      "unsupervised": "isolation_forest",
+      "n_a_only": 1186,
+      "n_b_only": 2,
+      "n_disagree": 1188,
+      "p_value": 0.0,
+      "p_value_holm": 0.0,
+      "significant_holm_0.05": true
+    },
+    {
+      "supervised": "xgboost",
+      "unsupervised": "deeplog_lstm",
+      "n_a_only": 3216,
+      "n_b_only": 6,
+      "n_disagree": 3222,
+      "p_value": 0.0,
+      "p_value_holm": 0.0,
+      "significant_holm_0.05": true
+    }
+  ]
+}

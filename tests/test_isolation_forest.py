@@ -5,7 +5,7 @@ from sklearn.metrics import average_precision_score
 from hdfs_log_anomaly.data import PREPROCESSED_DIR, load_sessions, make_splits
 from hdfs_log_anomaly.evaluation import evaluate
 from hdfs_log_anomaly.features import EventCountVectorizer
-from hdfs_log_anomaly.models.isolation_forest import scores, train
+from hdfs_log_anomaly.models.isolation_forest import scores, train, tune
 
 needs_data = pytest.mark.skipif(
     not (PREPROCESSED_DIR / "Event_traces.csv").exists(),
@@ -52,6 +52,28 @@ def test_learns_the_isolated_cluster_on_held_out_data():
     X_new, y_new = synthetic_counts(seed=1)
     result = scores(train(X), X_new)
     assert average_precision_score(y_new, result) > 0.7
+
+
+def test_tune_picks_the_config_with_best_validation_pr_auc():
+    X, y = synthetic_counts(seed=0)
+    X_val, y_val = synthetic_counts(seed=1)
+    grid = (
+        {"n_estimators": 50, "max_samples": 256, "max_features": 1.0},
+        {"n_estimators": 50, "max_samples": 1.0, "max_features": 0.5},
+    )
+    best_model, table = tune(X, X_val, y_val, grid=grid)
+    assert [row["max_samples"] for row in table] == [256, 1.0]
+    best_row = max(table, key=lambda row: row["val_pr_auc"])
+    assert chosen_matches(best_model, best_row)
+
+
+def chosen_matches(model, row) -> bool:
+    params = model.named_steps["iforest"].get_params()
+    return (
+        params["n_estimators"] == row["n_estimators"]
+        and params["max_samples"] == row["max_samples"]
+        and params["max_features"] == row["max_features"]
+    )
 
 
 @needs_data
