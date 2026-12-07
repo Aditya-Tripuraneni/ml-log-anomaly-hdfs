@@ -20,7 +20,13 @@ import numpy as np
 from hdfs_log_anomaly.cross_validation import SEED, cv_splits, pooled_sessions
 from hdfs_log_anomaly.evaluation import best_f1_threshold, evaluate
 from hdfs_log_anomaly.features import EventCountVectorizer
-from hdfs_log_anomaly.models.isolation_forest import N_ESTIMATORS, scores, train
+from hdfs_log_anomaly.models.isolation_forest import (
+    MAX_FEATURES,
+    MAX_SAMPLES,
+    N_ESTIMATORS,
+    scores,
+    train,
+)
 
 RESULTS = Path(__file__).resolve().parents[1] / "results" / "metrics"
 OUTPUT = RESULTS / "isolation_forest_cv.json"
@@ -31,6 +37,22 @@ METRICS = ("precision", "recall", "f1", "pr_auc")
 def main() -> None:
     pooled = pooled_sessions()
     y = pooled.label.to_numpy()
+    if_metrics_path = RESULTS / "isolation_forest.json"
+    if if_metrics_path.exists():
+        params = json.loads(if_metrics_path.read_text()).get(
+            "chosen",
+            {
+                "n_estimators": N_ESTIMATORS,
+                "max_samples": MAX_SAMPLES,
+                "max_features": MAX_FEATURES,
+            },
+        )
+    else:
+        params = {
+            "n_estimators": N_ESTIMATORS,
+            "max_samples": MAX_SAMPLES,
+            "max_features": MAX_FEATURES,
+        }
 
     folds = []
     for fold, (fit_idx, threshold_idx, eval_idx) in enumerate(
@@ -41,7 +63,7 @@ def main() -> None:
             vectorizer.transform(pooled.iloc[idx])
             for idx in (fit_idx, threshold_idx, eval_idx)
         )
-        model = train(X_fit)
+        model = train(X_fit, **params)
         cutoff = best_f1_threshold(y[threshold_idx], scores(model, X_threshold))
         eval_scores = scores(model, X_eval)
         metrics = evaluate(
@@ -65,7 +87,7 @@ def main() -> None:
         "seed": SEED,
         "n_splits": N_SPLITS,
         "sessions": len(pooled),
-        "n_estimators": N_ESTIMATORS,
+        "chosen": params,
         "contamination": "auto",
         "trained_on_labels": False,
         "folds": folds,

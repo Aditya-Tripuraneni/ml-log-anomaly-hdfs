@@ -74,10 +74,20 @@ def main() -> None:
 
     chosen_C = json.loads((METRICS / "logistic_regression.json").read_text())["chosen_C"]
     xgb_params = json.loads((METRICS / "xgboost.json").read_text())["chosen"]
+    if_metrics = json.loads((METRICS / "isolation_forest.json").read_text())
+    if_params = if_metrics.get(
+        "chosen",
+        {
+            "n_estimators": iforest.N_ESTIMATORS,
+            "max_samples": iforest.MAX_SAMPLES,
+            "max_features": iforest.MAX_FEATURES,
+        },
+    )
     fitted = {
         "logistic_regression": (lr, lr.train(X_train, y_train, C=chosen_C)),
         "xgboost": (xgb, xgb.train(X_train, y_train, **xgb_params)),
-        "isolation_forest": (iforest, iforest.train(X_train)),  # unsupervised: no labels
+        # unsupervised: features only; hyperparameters from isolation_forest.json
+        "isolation_forest": (iforest, iforest.train(X_train, **if_params)),
     }
 
     # Test scores and the validation-chosen cutoff for every model.

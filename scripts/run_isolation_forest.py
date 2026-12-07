@@ -2,9 +2,9 @@
 
 Usage: uv run python scripts/run_isolation_forest.py
 
-Steps: load sessions -> split -> count vectors (vocabulary from train only) -> fit
-Isolation Forest on train features only -> invert inlier scores -> pick the F1 cutoff
-on validation -> apply once to test.
+Steps: load sessions -> split -> count vectors (vocabulary from train only) -> pick
+n_estimators / max_samples / max_features on validation PR-AUC (fit without labels) ->
+invert inlier scores -> pick the F1 cutoff on validation -> apply once to test.
 """
 
 import json
@@ -13,7 +13,7 @@ from pathlib import Path
 from hdfs_log_anomaly.data import SEED, SPLIT, load_sessions, make_splits
 from hdfs_log_anomaly.evaluation import best_f1_threshold, evaluate
 from hdfs_log_anomaly.features import EventCountVectorizer
-from hdfs_log_anomaly.models.isolation_forest import N_ESTIMATORS, scores, train
+from hdfs_log_anomaly.models.isolation_forest import chosen_params, scores, tune
 from hdfs_log_anomaly.plots import plot_confusion_matrix
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
@@ -28,7 +28,8 @@ def main() -> None:
     X_train, X_val, X_test = (vectorizer.transform(df) for df in (train_df, val, test))
     y_val, y_test = val.label.to_numpy(), test.label.to_numpy()
 
-    model = train(X_train)
+    model, tuning = tune(X_train, X_val, y_val)
+    chosen = chosen_params(model)
     val_scores = scores(model, X_val)
     test_scores = scores(model, X_test)
 
@@ -43,8 +44,9 @@ def main() -> None:
         "seed": SEED,
         "split": SPLIT,
         "split_sizes": {"train": len(train_df), "val": len(val), "test": len(test)},
-        "n_estimators": N_ESTIMATORS,
         "contamination": "auto",
+        "chosen": chosen,
+        "tuning": tuning,
         "f1_threshold_from_val": threshold,
         "metrics": metrics,
     }
@@ -57,7 +59,7 @@ def main() -> None:
         FIGURES / "isolation_forest_confusion_matrix.png",
     )
 
-    print(f"threshold = {threshold:.4f}")
+    print(f"chosen = {chosen}, threshold = {threshold:.4f}")
     for split, values in metrics.items():
         print(f"{split:>4}: " + "  ".join(f"{k} {v:.4f}" for k, v in values.items()))
     print(f"saved {OUTPUT}")

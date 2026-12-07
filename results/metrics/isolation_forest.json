@@ -11,21 +11,171 @@
     "val": 57507,
     "test": 115013
   },
-  "n_estimators": 100,
   "contamination": "auto",
-  "f1_threshold_from_val": 0.6956649907909507,
+  "chosen": {
+    "n_estimators": 100,
+    "max_samples": 1.0,
+    "max_features": 1.0
+  },
+  "tuning": [
+    {
+      "n_estimators": 100,
+      "max_samples": "auto",
+      "max_features": 1.0,
+      "val_pr_auc": 0.7196557724461388
+    },
+    {
+      "n_estimators": 100,
+      "max_samples": "auto",
+      "max_features": 0.5,
+      "val_pr_auc": 0.638299387044795
+    },
+    {
+      "n_estimators": 100,
+      "max_samples": 256,
+      "max_features": 1.0,
+      "val_pr_auc": 0.7196557724461388
+    },
+    {
+      "n_estimators": 100,
+      "max_samples": 256,
+      "max_features": 0.5,
+      "val_pr_auc": 0.638299387044795
+    },
+    {
+      "n_estimators": 100,
+      "max_samples": 512,
+      "max_features": 1.0,
+      "val_pr_auc": 0.736118011646437
+    },
+    {
+      "n_estimators": 100,
+      "max_samples": 512,
+      "max_features": 0.5,
+      "val_pr_auc": 0.7028513677231201
+    },
+    {
+      "n_estimators": 100,
+      "max_samples": 1.0,
+      "max_features": 1.0,
+      "val_pr_auc": 0.82580622778234
+    },
+    {
+      "n_estimators": 100,
+      "max_samples": 1.0,
+      "max_features": 0.5,
+      "val_pr_auc": 0.7687471515189825
+    },
+    {
+      "n_estimators": 200,
+      "max_samples": "auto",
+      "max_features": 1.0,
+      "val_pr_auc": 0.7363673816775083
+    },
+    {
+      "n_estimators": 200,
+      "max_samples": "auto",
+      "max_features": 0.5,
+      "val_pr_auc": 0.639544811006754
+    },
+    {
+      "n_estimators": 200,
+      "max_samples": 256,
+      "max_features": 1.0,
+      "val_pr_auc": 0.7363673816775083
+    },
+    {
+      "n_estimators": 200,
+      "max_samples": 256,
+      "max_features": 0.5,
+      "val_pr_auc": 0.639544811006754
+    },
+    {
+      "n_estimators": 200,
+      "max_samples": 512,
+      "max_features": 1.0,
+      "val_pr_auc": 0.7190585063569142
+    },
+    {
+      "n_estimators": 200,
+      "max_samples": 512,
+      "max_features": 0.5,
+      "val_pr_auc": 0.6956330321994444
+    },
+    {
+      "n_estimators": 200,
+      "max_samples": 1.0,
+      "max_features": 1.0,
+      "val_pr_auc": 0.8244141049570772
+    },
+    {
+      "n_estimators": 200,
+      "max_samples": 1.0,
+      "max_features": 0.5,
+      "val_pr_auc": 0.7783900925046427
+    },
+    {
+      "n_estimators": 500,
+      "max_samples": "auto",
+      "max_features": 1.0,
+      "val_pr_auc": 0.7267393666993186
+    },
+    {
+      "n_estimators": 500,
+      "max_samples": "auto",
+      "max_features": 0.5,
+      "val_pr_auc": 0.6554139963725214
+    },
+    {
+      "n_estimators": 500,
+      "max_samples": 256,
+      "max_features": 1.0,
+      "val_pr_auc": 0.7267393666993186
+    },
+    {
+      "n_estimators": 500,
+      "max_samples": 256,
+      "max_features": 0.5,
+      "val_pr_auc": 0.6554139963725214
+    },
+    {
+      "n_estimators": 500,
+      "max_samples": 512,
+      "max_features": 1.0,
+      "val_pr_auc": 0.7480863216194324
+    },
+    {
+      "n_estimators": 500,
+      "max_samples": 512,
+      "max_features": 0.5,
+      "val_pr_auc": 0.7235694395486035
+    },
+    {
+      "n_estimators": 500,
+      "max_samples": 1.0,
+      "max_features": 1.0,
+      "val_pr_auc": 0.8170957262088778
+    },
+    {
+      "n_estimators": 500,
+      "max_samples": 1.0,
+      "max_features": 0.5,
+      "val_pr_auc": 0.7804401925504512
+    }
+  ],
+  "f1_threshold_from_val": 0.4436601730852372,
   "metrics": {
     "val": {
-      "precision": 0.937137330754352,
-      "recall": 0.5754156769596199,
-      "f1": 0.7130242825607064,
-      "pr_auc": 0.7196557724461388
+      "precision": 0.8632707774798928,
+      "recall": 0.7648456057007126,
+      "f1": 0.8110831234256927,
+      "pr_auc": 0.82580622778234
     },
     "test": {
-      "precision": 0.944142362827484,
-      "recall": 0.5671021377672208,
-      "f1": 0.7085883880541644,
-      "pr_auc": 0.7140085187853287
+      "precision": 0.8642929123278468,
+      "recall": 0.7639548693586699,
+      "f1": 0.8110323089046493,
+      "pr_auc": 0.8301387309694108
     }
   }
 }
