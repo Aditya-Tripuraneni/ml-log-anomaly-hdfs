@@ -132,10 +132,12 @@ would leak the label, and the other two fall outside our model input (the event 
 alone); and (4) encodes labels as 0 (normal) and 1 (anomalous).
 
 \subsection{Train, Validation, and Test Splits}
-Our dataset has a 70/10/20 train/validation/test split. We stratified the dataset on the binary
-label so each split keeps the same 2.93\% anomaly rate. Without stratification, a
-random split could put too few of the rare anomalies into validation or test, and the
-four models would no longer be compared on the same class balance.
+All models share one stratified 70/10/20 train/validation/test split with a 2.93\% anomaly rate. Without stratification, a random split could
+put too few of the rare anomalies into validation or test, and the four models would no
+longer be compared on the same class balance. The main metrics use this fixed split. We
+also ran 5-fold stratified cross-validation over the combined training and validation
+sessions (460{,}048 sessions), leaving the test set untouched, to check that the ranking
+does not depend on one particular split (Section~\ref{sec:results}).
 
 \subsection{Annotation}
 We did not annotate any data. The labels were assigned by the dataset's authors, who
@@ -155,7 +157,8 @@ Some events can occur many times in the same session, especially when a block is
 
 We also add an end-of-session token to every sequence so that the model can learn when a normal session is expected to stop. This is important for unusually short sessions such as \texttt{[E22, E5]}, where the events themselves may look normal even though the session ends too early. Each token is mapped to a 16-dimensional embedding that is learned together with the LSTM, allowing the model to learn its own representation of the event types rather than relying on manually designed features.
 
-\paragraph{Selection and augmentation.} We do not perform feature selection or data augmentation. Since there are only 29 event types, all count-based features are kept. For logistic regression, the L2 regularization term helps limit the influence of features that are not useful for classification. As additional representations for the count-based models, we plan to test TF-IDF weighting and event $n$-gram counts. These may provide more information about which events are important while also preserving some local event ordering.
+\paragraph{Selection and augmentation.} We do not perform feature selection or data augmentation. Since there are only 29 event types, all count-based features are kept. For logistic regression, the L2 regularization term helps limit the influence of features that are not useful for classification. We considered TF-IDF weighting and event $n$-gram counts, but did not pursue them
+(Section~\ref{sec:progress}).
 
 \section{Implementation}
 
@@ -186,13 +189,14 @@ learning rate of 0.1 and choose the tree depth (3, 6, or 9) and the number of tr
 again chosen on the validation set.
 
 \paragraph{Isolation Forest.} Isolation Forest \citep{4781136} is an
-unsupervised method that flags sessions that are unusual compared with the rest of the data. It builds
-random trees, each of which repeatedly splits the sessions on a random feature and
-a random value. Unusual sessions are isolated after only a few splits, while typical
-sessions need many, so a short average path length across the trees indicates an
-anomaly. We use the scikit-learn implementation with 100 trees, trained on the
-$\log(1+x)$ event-count vectors of the training split. Labels are used only afterwards,
-to choose a decision threshold on the validation split and to evaluate the model.
+unsupervised method that flags sessions that are unusual compared with the rest of the
+data. It builds random trees that repeatedly split on a random feature and value;
+unusual sessions are isolated after few splits, so a short average path length marks an
+anomaly. We train scikit-learn's implementation on the $\log(1+x)$ event-count vectors
+of the training split with no labels, and choose the number of trees, subsample size, and
+feature fraction by validation PR-AUC (best: 100 trees, $\texttt{max\_samples}=1.0$, all
+features). Labels are used only afterwards, for the F1 threshold on validation and for
+evaluation.
 
 \paragraph{DeepLog-style LSTM.} The LSTM (input described in Section~\ref{sec:features}) has
 two stacked layers with hidden size 64 and is trained to predict each next event, including
@@ -220,11 +224,11 @@ of the 29 event types, and an event type it has never seen is treated as highly 
 \section{Results and Evaluation}
 \label{sec:results}
 
-\paragraph{Protocol.} We use the same stratified 70/10/20 split with a fixed random seed for all models (Section~\ref{sec:dataset}). This gives us 402,541 training, 57,507 validation, and 115,013 test sessions. The main results are based on this single split, which allows us to compare models on exactly the same test data. The validation set also contains 1,684 anomalous sessions, giving us enough examples to tune the models. For the two supervised models we also ran 5-fold cross-validation to see how much the results change across different splits (see the cross-validation paragraph below).
+\paragraph{Protocol.} We use the same stratified 70/10/20 split with a fixed random seed for all models (Section~\ref{sec:dataset}). This gives us 402,541 training, 57,507 validation, and 115,013 test sessions. The main results are based on this single split, which allows us to compare models on exactly the same test data. The validation set also contains 1,684 anomalous sessions, giving us enough examples to tune the models. We also ran 5-fold stratified cross-validation over the combined training and validation sessions (460{,}048 sessions), leaving the test set untouched, to check stability across folds (see the cross-validation paragraph below).
 
 We use the validation set to choose hyperparameters and decision thresholds, then evaluate each model once on the test set. For the unsupervised models, labels are not used during training and are only used to select the decision threshold on validation.
 
-\paragraph{Metrics.} Since only 2.93\% of sessions are anomalous, accuracy alone would be misleading. A model that predicts every session as normal would already achieve about 97.1\% accuracy without detecting a single anomaly. Instead, we focus on precision, recall, and F1 for the anomalous class. We also report the area under the precision--recall curve (PR-AUC), calculated using average precision. This measures how well a model ranks anomalous sessions above normal ones across different thresholds and is more useful than ROC-AUC when the classes are highly imbalanced \citep{Saito2015}.
+\paragraph{Metrics.} Since only 2.93\% of sessions are anomalous, accuracy alone would be misleading. A model that predicts every session as normal would already achieve about 97.1\% accuracy without detecting a single anomaly. As in the progress report, we therefore keep precision, recall, and F1 on the anomalous class, plus the area under the precision--recall curve (PR-AUC) from average precision. These metrics were adequate for the comparison and we did not change them. PR-AUC measures how well a model ranks anomalous sessions above normal ones across thresholds and is more useful than ROC-AUC when the classes are highly imbalanced \citep{Saito2015}.
 
 Each model produces a continuous anomaly score. We choose the threshold that gives the highest F1 on the validation set and use that same threshold for testing. For logistic regression, we also tested regularization strengths $C$ from $\{10^{-2},\dots,10^{3}\}$ and selected $C=100$ based on validation PR-AUC. For XGBoost, we tested tree depths of 3, 6, and 9 with 100 or 300 trees and selected depth 6 with 300 trees in the same way. For the LSTM, we calculate a session's anomaly score using the largest $-\log p$ assigned to any of its actual next events. This means an event that the model considers highly unlikely can cause the session to be flagged as anomalous, similar to the probability cutoff used in DeepLog.
 
@@ -268,7 +272,7 @@ supervised--unsupervised gaps.
 
 \paragraph{Label fraction.} To see how much the labels matter, we retrained both supervised models on 1\%, 10\% and 100\% of the training sessions, sampled so the anomaly rate stays the same (five random draws for the partial fractions, same hyperparameters, threshold re-chosen on the validation set each time). With only 1\% of the labels (4,026 sessions, 118 anomalies), logistic regression and XGBoost already reach F1 of 0.982 and 0.984, and with 10\% they reach 0.988 and 0.995, compared with 0.993 and 0.998 for the full set. Both are far above the best unsupervised model (0.811). One caveat is that the decision threshold is still chosen using all of the validation labels, so these results show how much training labels matter, not the cost of a setting with almost no labels at all.
 
-\paragraph{Cross-validation.} We ran 5-fold stratified cross-validation for the two supervised models over the training and validation sessions combined (460,048 sessions), leaving the test set untouched. In each fold the vocabulary and model are fitted on part of the remaining folds, the decision threshold is chosen on a separate stratified ninth of them, and the held-out fold is scored once, using the hyperparameters chosen earlier on the validation set. XGBoost reaches an F1 of $0.998 \pm 0.0004$ and a PR-AUC of $1.000$ (mean $\pm$ standard deviation across folds), compared with $0.991 \pm 0.003$ and $0.995 \pm 0.001$ for logistic regression. XGBoost has the higher F1 in all five folds, and its worst fold (0.9976) is better than logistic regression's best (0.9926), so the ranking does not depend on the particular split. These numbers match the single split (0.993 for logistic regression, 0.998 for XGBoost). A wider random search over 40 XGBoost settings (learning rate, depth, number of trees, and row and column subsampling) improved the validation PR-AUC only from 0.99990 to 0.99996 and removed one test error, so we kept the original model.
+\paragraph{Cross-validation.} We ran 5-fold stratified cross-validation for logistic regression, XGBoost, and Isolation Forest over the training and validation sessions combined (460,048 sessions), leaving the test set untouched. In each fold the vocabulary and model are fitted on part of the remaining folds, the decision threshold is chosen on a separate stratified ninth of them, and the held-out fold is scored once, using the hyperparameters chosen earlier on the validation set. XGBoost reaches an F1 of $0.998 \pm 0.0004$ and a PR-AUC of $1.000$ (mean $\pm$ standard deviation across folds), compared with $0.991 \pm 0.003$ and $0.995 \pm 0.001$ for logistic regression and $0.802 \pm 0.002$ and $0.805 \pm 0.003$ for Isolation Forest. XGBoost has the higher F1 in all five folds, and its worst fold (0.9976) is better than logistic regression's best (0.9926), so the supervised ranking does not depend on the particular split. Isolation Forest stays well below both supervised models in every fold (best fold 0.805). These numbers match the single split (0.993 for logistic regression, 0.998 for XGBoost, 0.811 for Isolation Forest). A wider random search over 40 XGBoost settings (learning rate, depth, number of trees, and row and column subsampling) improved the validation PR-AUC only from 0.99990 to 0.99996 and removed one test error, so we kept the original model.
 
 Among the unsupervised models, Isolation Forest achieves an F1 of 0.811 after a
 validation search over the number of trees, subsample size, and feature fraction
@@ -359,38 +363,38 @@ correctness, so with a 2.93\% anomaly rate it is influenced by false alarms on n
 sessions as well as by missed anomalies; it does not directly test F1 or PR-AUC.
 
 
-\section{Feedback and Plans}
-\label{sec:plans}
+\section{Progress}
+\label{sec:progress}
 
-\subsection{TA Feedback}
-We received feedback from our TA, Hongyi, who suggested we include significance tests
-for our results. We plan to use McNemar's test to compare each unsupervised model
-against each supervised model. McNemar's test fits our setup because every model makes
-a binary prediction on the same test sessions, and it only looks at the sessions where
-the two models disagree. Because McNemar's test only tells us whether two models
-differ, we will also report 95\% confidence intervals for F1 and PR-AUC to show how
-large the difference is.
+In the progress report we originally planned to (1)~test whether the supervised--unsupervised gaps
+were significant (McNemar's test and confidence intervals), (2)~extend 5-fold
+cross-validation beyond logistic regression and XGBoost, (3)~tune and enlarge the LSTM
+training set, (4)~tune Isolation Forest, (5)~report performance on test sessions whose
+count pattern was unseen in training, and (6)~try TF-IDF and event $n$-gram features.
 
-\subsection{Reflections and Next Steps}
-Our results so far show that the supervised models are hard to beat and that the
-unsupervised models, especially the LSTM, leave room for improvement. Our first priority is to test whether the differences between models are significant. For the LSTM,
-we trained on only 50,000 sessions that still contain anomalies, so we plan to train it on
-more of the training split and tune its window and hidden size on validation. We also plan
-to try TF-IDF and $n$-gram features for the count-based models
-(Section~\ref{sec:features}). Because HDFS has so few unique count vectors, we will also
-report how each model does on test sessions whose pattern was not seen in training (only 52
-anomalous test sessions), so the results do not rest only on repeated patterns. Finally, we
-will add McNemar's tests and confidence intervals, and extend the cross-validation to the
-Isolation Forest and the LSTM, so that all four models are compared on the same folds.
+We added exact McNemar tests with Holm correction and bootstrap 95\% intervals for F1 and
+PR-AUC. We ran the same stratified 5-fold protocol on Isolation Forest and the LSTM,
+still holding out the test set. We tuned Isolation Forest's trees, subsample size, and
+feature fraction on validation PR-AUC. We tuned the LSTM and improved its test F1 from
+0.553 to 0.613. We also analysed the 52 anomalous test sessions with count vectors not
+seen in training.
+
+We dropped TF-IDF and $n$-grams. After the progress report,
+supervised count-vector models were already near ceiling (F1 $\geq 0.99$), and the
+repetition analysis showed that almost every test pattern also appears in training.
+
+\section{Error Analysis}
+\label{sec:error-analysis}
+
 
 
 \section*{Team Contributions}
 
-\textbf{Aditya Tripuraneni} set up the repository and the shared pipeline (data loading and splits, count-vector features, evaluation metrics, and plotting), wrote the dataset download script and dataset primer, and implemented and evaluated the logistic regression and XGBoost models with their tests, and ran the label-fraction experiment, the cross-validation of the supervised models, and a wider XGBoost hyperparameter search. He wrote the Dataset section of this report (except the splits subsection) and set up its citations.
+\textbf{Aditya Tripuraneni} 
 
-\textbf{Vanessa Lai} implemented and evaluated the Isolation Forest detector, including its script, tests, metrics, and confusion matrix. She set up the \LaTeX{} report and wrote the Introduction, the splits subsection, the Isolation Forest paragraph of Implementation, the TA Feedback subsection, and the future plans.
+\textbf{Vanessa Lai} 
 
-\textbf{Harmanpreet Singh Sagar} implemented and evaluated the DeepLog-style LSTM on ordered event sequences, including its script, tests, metrics, and confusion matrix, and added the sequence-feature code. He wrote the Features and Results and Evaluation sections of this report.
+\textbf{Harmanpreet Singh Sagar} 
 
 \bibliography{custom}
 

@@ -5,8 +5,9 @@ Usage: uv run python scripts/run_isolation_forest_cv.py
 The test split is left untouched. Uses the same stratified folds as the supervised
 cross-validation (cv_splits / pooled_sessions). For each fold: fit the count-vector
 vocabulary and Isolation Forest on 8/9 of the other folds (features only, no labels),
-pick the F1 cutoff on the remaining 1/9, then score the held-out fold once. Trees and
-contamination stay at the fixed defaults (100, "auto").
+pick the F1 cutoff on the remaining 1/9, then score the held-out fold once. Uses the
+tuned hyperparameters from results/metrics/isolation_forest.json when available
+(otherwise the module defaults).
 
 Writes results/metrics/isolation_forest_cv.json with every fold's metrics plus mean and
 standard deviation across folds.
