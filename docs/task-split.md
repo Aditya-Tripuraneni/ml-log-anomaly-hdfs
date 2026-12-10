@@ -11,9 +11,13 @@ results at team meetings. Everyone reviews someone else's work.
 | Aditya | Label-fraction experiment (1% / 10% / 100%) | Done: helper, script, tests, metrics |
 | Aditya | 5-fold cross-validation of LR and XGBoost, shared fold helper, wider XGBoost search | Done: `cross_validation.py`, scripts, tests, metrics |
 | Vanessa | Isolation Forest (unsupervised) | Done: model, script, tests, metrics, confusion matrix |
-| Harmanpreet | DeepLog-style LSTM (unsupervised) | Done: model, script, tests, metrics, confusion matrix (trained on a random 50,000-session subset; the PCA fallback was not needed) |
+| Harmanpreet | DeepLog-style LSTM (unsupervised) | Done: model, script, tests, metrics, confusion matrix. Tuned on the full training split on the McMaster GPU server (18 settings, best: window 20, one layer of size 128) |
+| Harmanpreet | 5-fold cross-validation of the LSTM | Done: `run_deeplog_lstm_cv.py`, metrics |
+| Harmanpreet | Bootstrap 95% confidence intervals for all four models, shared per-session score files | Done: `bootstrap.py`, `run_confidence_intervals.py`, tests, `results/scores/*.npz` |
+| Harmanpreet | Error analysis of all four models | Done: `analyze_errors.py`, metrics, figure, report section |
+| Harmanpreet | McMaster GPU run kit | Done: `scripts/mcmaster/`, `docs/mcmaster-gpu.md` |
 
-Teammates: Harmanpreet Singh Sagar, Vanessa Lai.
+Teammates: Aditya Tripuraneni, Harmanpreet Singh Sagar, Vanessa Lai.
 
 ## Contributions so far
 
@@ -34,8 +38,12 @@ Teammates: Harmanpreet Singh Sagar, Vanessa Lai.
 
 **Harmanpreet Singh Sagar**
 - Implemented and evaluated the DeepLog-style LSTM: model, run script, tests, metrics and confusion matrix, plus `features.event_sequences`.
-- Wrote the report's Features and Results and Evaluation sections.
 - Added the top-k ablation of DeepLog's original rule next to the probability-based score, and the DeepLog and PR-AUC references in the bibliography.
+- Made the LSTM configurable and GPU-ready, tuned it on the full training split (`tune_deeplog_lstm.py`) and ran its 5-fold cross-validation (`run_deeplog_lstm_cv.py`).
+- Set up the unattended GPU pipeline for the McMaster server (`scripts/mcmaster/`, `docs/mcmaster-gpu.md`).
+- Added stratified bootstrap 95% confidence intervals for F1 and PR-AUC of all four models, with paired supervised vs. unsupervised differences (`bootstrap.py`, `run_confidence_intervals.py`), and the shared per-session score files used for the McNemar tests.
+- Wrote the error analysis script and figure (`analyze_errors.py`): errors by session length, exception events and anomaly type, most frequent and most confident errors, overlap between models, and results on unseen count vectors.
+- Wrote the report's Features and Results and Evaluation sections (progress report), and for the final report the LSTM parts of Implementation and Results, the LSTM cross-validation, the Confidence Intervals subsection and the Error Analysis section.
 
 **Everyone**
 - Reviewed each other's work, cleaned the unused template sections out of the report, added the confusion-matrix figure and filled in Team Contributions.
@@ -45,5 +53,9 @@ Teammates: Harmanpreet Singh Sagar, Vanessa Lai.
 - [x] Download HDFS_v1 and confirm the 575,061 / 16,838 counts
 - [x] Sessionization and label join, using Loghub's pre-parsed event traces (we did not run Drain ourselves)
 - [x] Shared split and feature code merged to `main` before model work started
-- [ ] Final comparison table and plots (results table and confusion matrices are in the report; XGBoost and the cross-model plots are pending)
-- [ ] Project submissions and write-up (in progress: Related Work, Dataset, Features, Results, issues encountered and the logistic regression and Isolation Forest paragraphs are written; the LSTM and XGBoost Implementation paragraphs are still to do)
+- [x] Final comparison table and plots (results table, confusion matrices for all four models, McNemar and confidence-interval tables, error-by-length figure)
+- [x] Cross-validation of every model (LR, XGBoost, Isolation Forest, LSTM)
+- [x] Significance testing (McNemar, Holm-corrected) and bootstrap 95% confidence intervals
+- [x] Report sections: Introduction, Related Work, Dataset, Features, all four Implementation paragraphs, Results and Evaluation, Significance Testing, Confidence Intervals, Progress, Error Analysis
+- [ ] Team Contributions in the report
+- [ ] Final read-through, PDF build and submission (code zip, with a link to the Loghub dataset since the data is over 50 MB)
