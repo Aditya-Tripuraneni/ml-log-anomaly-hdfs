@@ -1,0 +1,843 @@
+{
+  "n_test": 115013,
+  "n_anomalies": 3368,
+  "anomalies_with_error_event": 2098,
+  "normals_with_error_event": 25206,
+  "error_event_ids": [
+    4,
+    7,
+    8,
+    10,
+    12,
+    14,
+    17,
+    20,
+    29
+  ],
+  "unseen_sessions": 64,
+  "unseen_anomalies": 52,
+  "anomaly_length_bins": [
+    {
+      "length": "1\u20135",
+      "sessions": 1237,
+      "errors": 1237,
+      "error_rate": 1.0
+    },
+    {
+      "length": "6\u201315",
+      "sessions": 20521,
+      "errors": 29,
+      "error_rate": 0.0014131864918863603
+    },
+    {
+      "length": "16\u201320",
+      "sessions": 65029,
+      "errors": 763,
+      "error_rate": 0.011733226714235188
+    },
+    {
+      "length": "21\u201330",
+      "sessions": 24060,
+      "errors": 1021,
+      "error_rate": 0.042435577722360764
+    },
+    {
+      "length": "31+",
+      "sessions": 4166,
+      "errors": 318,
+      "error_rate": 0.07633221315410466
+    }
+  ],
+  "models": {
+    "logistic_regression": {
+      "fn": 16,
+      "fp": 29,
+      "fn_by_length": [
+        {
+          "length": "1\u20135",
+          "sessions": 1237,
+          "errors": 0,
+          "error_rate": 0.0
+        },
+        {
+          "length": "6\u201315",
+          "sessions": 29,
+          "errors": 0,
+          "error_rate": 0.0
+        },
+        {
+          "length": "16\u201320",
+          "sessions": 763,
+          "errors": 0,
+          "error_rate": 0.0
+        },
+        {
+          "length": "21\u201330",
+          "sessions": 1021,
+          "errors": 5,
+          "error_rate": 0.004897159647404506
+        },
+        {
+          "length": "31+",
+          "sessions": 318,
+          "errors": 11,
+          "error_rate": 0.03459119496855346
+        }
+      ],
+      "fp_by_length": [
+        {
+          "length": "1\u20135",
+          "sessions": 0,
+          "errors": 0,
+          "error_rate": null
+        },
+        {
+          "length": "6\u201315",
+          "sessions": 20492,
+          "errors": 0,
+          "error_rate": 0.0
+        },
+        {
+          "length": "16\u201320",
+          "sessions": 64266,
+          "errors": 0,
+          "error_rate": 0.0
+        },
+        {
+          "length": "21\u201330",
+          "sessions": 23039,
+          "errors": 5,
+          "error_rate": 0.00021702330830331178
+        },
+        {
+          "length": "31+",
+          "sessions": 3848,
+          "errors": 24,
+          "error_rate": 0.006237006237006237
+        }
+      ],
+      "fn_with_error_event": 11,
+      "fp_with_error_event": 26,
+      "recall_by_anomaly_type": {
+        "5": {
+          "anomalies": 817,
+          "recall": 1.0
+        },
+        "31": {
+          "anomalies": 627,
+          "recall": 1.0
+        },
+        "3": {
+          "anomalies": 607,
+          "recall": 1.0
+        },
+        "0": {
+          "anomalies": 563,
+          "recall": 0.9786856127886323
+        },
+        "4": {
+          "anomalies": 240,
+          "recall": 1.0
+        },
+        "1": {
+          "anomalies": 199,
+          "recall": 1.0
+        },
+        "21": {
+          "anomalies": 146,
+          "recall": 1.0
+        },
+        "7": {
+          "anomalies": 98,
+          "recall": 1.0
+        },
+        "12": {
+          "anomalies": 30,
+          "recall": 1.0
+        }
+      },
+      "common_fn": [
+        {
+          "sequence": "[E22, E5, E5, E5, E26, E26, E11, E9, E11, E9, E11, E9, E25, E26, E18, E5, E26, E6, E16, E21, E4, E3, E4, E3, E4, E3, E23, E23, E23, E21, E21, E21]",
+          "count": 2
+        },
+        {
+          "sequence": "[E5, E22, E5, E5, E11, E9, E11, E15, E5, E1, E11, E9, E11, E10, E15, E5, E1, E11, E9, E26, E26, E26, E23, E23, E23, E21, E21, E21]",
+          "count": 1
+        },
+        {
+          "sequence": "[E22, E5, E5, E5, E25, E26, E26, E26, E11, E9, E11, E9, E11, E9, E18, E5, E26, E16, E6, E21, E4, E3, E4, E3, E4, E3, E4, E23, E23, E23, E21, E21, E21]",
+          "count": 1
+        },
+        {
+          "sequence": "[E22, E5, E5, E5, E11, E9, E11, E9, E11, E9, E26, E25, E18, E5, E5, E26, E26, E6, E16, E6, E26, E21, E26, E21, E4, E4, E3, E2, E23, E23, E23, E21, E21, E21]",
+          "count": 1
+        },
+        {
+          "sequence": "[E5, E22, E5, E5, E25, E11, E9, E11, E9, E11, E9, E26, E26, E26, E18, E5, E5, E6, E16, E26, E6, E26, E21, E21]",
+          "count": 1
+        }
+      ],
+      "common_fp": [
+        {
+          "sequence": "[E22, E5, E5, E5, E26, E26, E11, E9, E11, E9, E11, E9, E25, E18, E5, E26, E16, E6, E26, E4, E4, E3, E2, E2, E2, E23, E23, E23, E23, E21, E21, E21, E21]",
+          "count": 1
+        },
+        {
+          "sequence": "[E22, E5, E5, E5, E11, E9, E11, E9, E11, E9, E26, E26, E18, E25, E5, E16, E26, E6, E26, E2, E2, E2, E4, E4, E3, E2, E23, E23, E23, E23, E21, E21, E21, E21]",
+          "count": 1
+        },
+        {
+          "sequence": "[E5, E22, E5, E5, E11, E9, E26, E11, E9, E11, E9, E25, E26, E26, E16, E5, E18, E5, E3, E6, E6, E26, E26, E25, E3, E6, E5, E3, E16, E18, E25, E26, E3, E3, E6, E5, E3, E3, E3, E3, E26, E3, E3, E3, E3, E3, E16, E6, E5, E3, E3, E3, E3, E3, E18, E25, E6, E5, E3, E26, E26, E3, E3, E3, E25, E3, E6, E5, E3, E6, E5, E3, E3, E16, E18, E26, E26, E3, E3, E3, E3, E18, E16, E6, E5, E26, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E21, E21, E3, E3, E3, E3, E3, E3, E3, E3, E4, E4, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E4, E3, E3, E3, E3, E3, E3, E3, E3, E4, E4, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E4, E4, E4, E4, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E4, E4, E4, E4, E4, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E4, E3, E3, E3, E4, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E4, E3, E3, E3, E3, E4, E3, E3, E23, E23, E23, E23, E23, E23, E23, E23, E23, E23, E21, E21, E21, E21, E21, E21, E21, E21, E21, E21]",
+          "count": 1
+        },
+        {
+          "sequence": "[E22, E5, E5, E5, E11, E9, E11, E9, E11, E9, E26, E26, E25, E18, E5, E26, E6, E16, E26, E2, E2, E4, E3, E4, E2, E2, E23, E23, E23, E23, E21, E21, E21, E21]",
+          "count": 1
+        },
+        {
+          "sequence": "[E5, E22, E5, E5, E11, E9, E11, E9, E11, E9, E26, E26, E25, E26, E18, E5, E16, E6, E26, E21, E3, E4, E23, E23, E23, E21, E21, E21]",
+          "count": 1
+        }
+      ],
+      "confident_fn": [
+        {
+          "sequence": "[E5, E22, E5, E5, E25, E11, E9, E11, E9, E11, E9, E26, E26, E26, E18, E5, E5, E6, E16, E26, E6, E26, E21, E21]",
+          "score": 0.0018483172697818804
+        },
+        {
+          "sequence": "[E5, E5, E5, E22, E11, E9, E11, E9, E11, E9, E25, E26, E26, E26, E18, E5, E5, E16, E6, E6, E26, E26, E21, E21]",
+          "score": 0.0018483172697818804
+        },
+        {
+          "sequence": "[E5, E22, E5, E5, E11, E9, E11, E15, E5, E1, E11, E9, E11, E10, E15, E5, E1, E11, E9, E26, E26, E26, E23, E23, E23, E21, E21, E21]",
+          "score": 0.05407091543856287
+        },
+        {
+          "sequence": "[E5, E5, E5, E22, E11, E9, E11, E9, E11, E9, E26, E26, E26, E25, E18, E5, E6, E16, E26, E26, E21, E18, E25, E5, E6, E16, E26, E26, E21]",
+          "score": 0.6109077675213599
+        },
+        {
+          "sequence": "[E5, E22, E5, E5, E11, E9, E11, E9, E11, E9, E25, E26, E26, E26, E5, E18, E6, E16, E26, E21, E25, E18, E5, E16, E6, E26, E26, E21]",
+          "score": 0.8042203686734848
+        }
+      ],
+      "confident_fp": [
+        {
+          "sequence": "[E5, E22, E5, E5, E11, E9, E26, E11, E9, E11, E9, E25, E26, E26, E16, E5, E18, E5, E3, E6, E6, E26, E26, E25, E3, E6, E5, E3, E16, E18, E25, E26, E3, E3, E6, E5, E3, E3, E3, E3, E26, E3, E3, E3, E3, E3, E16, E6, E5, E3, E3, E3, E3, E3, E18, E25, E6, E5, E3, E26, E26, E3, E3, E3, E25, E3, E6, E5, E3, E6, E5, E3, E3, E16, E18, E26, E26, E3, E3, E3, E3, E18, E16, E6, E5, E26, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E21, E21, E3, E3, E3, E3, E3, E3, E3, E3, E4, E4, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E4, E3, E3, E3, E3, E3, E3, E3, E3, E4, E4, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E4, E4, E4, E4, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E4, E4, E4, E4, E4, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E4, E3, E3, E3, E4, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E4, E3, E3, E3, E3, E4, E3, E3, E23, E23, E23, E23, E23, E23, E23, E23, E23, E23, E21, E21, E21, E21, E21, E21, E21, E21, E21, E21]",
+          "score": 0.9999999999901446
+        },
+        {
+          "sequence": "[E5, E5, E11, E9, E11, E9, E5, E11, E9, E26, E22, E26, E26, E6, E5, E6, E5, E16, E18, E25, E26, E26, E25, E6, E5, E6, E5, E16, E18, E26, E26, E16, E6, E5, E6, E5, E18, E25, E26, E26, E3, E25, E6, E5, E16, E18, E26, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E23, E23, E23, E23, E23, E23, E23, E23, E23, E23, E21, E21, E21, E21, E21, E21, E21, E21, E21, E21]",
+          "score": 0.9999999999831046
+        },
+        {
+          "sequence": "[E26, E22, E26, E26, E5, E11, E9, E5, E11, E9, E5, E11, E9, E18, E25, E26, E26, E3, E6, E5, E6, E5, E16, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E18, E25, E26, E3, E3, E3, E3, E3, E3, E6, E5, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E16, E3, E3, E3, E3, E3, E3, E3, E6, E5, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E18, E25, E26, E26, E3, E3, E3, E6, E5, E3, E16, E6, E5, E3, E3, E3, E3, E18, E25, E26, E26, E6, E5, E6, E5, E16, E2, E26, E21, E23, E23, E23, E23, E23, E23, E23, E23, E23, E23, E21, E21, E21, E21, E21, E21, E21, E21, E21, E21]",
+          "score": 0.9999999999603193
+        },
+        {
+          "sequence": "[E22, E5, E5, E5, E11, E9, E11, E9, E11, E9, E26, E26, E18, E25, E5, E16, E26, E6, E26, E2, E2, E2, E4, E4, E3, E2, E23, E23, E23, E23, E21, E21, E21, E21]",
+          "score": 0.9993661213538032
+        },
+        {
+          "sequence": "[E22, E5, E5, E5, E11, E9, E11, E9, E11, E9, E26, E26, E25, E18, E5, E26, E6, E16, E26, E2, E2, E4, E3, E4, E2, E2, E23, E23, E23, E23, E21, E21, E21, E21]",
+          "score": 0.9993661213538032
+        }
+      ],
+      "unseen": {
+        "anomalies_caught": 49,
+        "errors": 6
+      }
+    },
+    "xgboost": {
+      "fn": 2,
+      "fp": 13,
+      "fn_by_length": [
+        {
+          "length": "1\u20135",
+          "sessions": 1237,
+          "errors": 0,
+          "error_rate": 0.0
+        },
+        {
+          "length": "6\u201315",
+          "sessions": 29,
+          "errors": 0,
+          "error_rate": 0.0
+        },
+        {
+          "length": "16\u201320",
+          "sessions": 763,
+          "errors": 0,
+          "error_rate": 0.0
+        },
+        {
+          "length": "21\u201330",
+          "sessions": 1021,
+          "errors": 0,
+          "error_rate": 0.0
+        },
+        {
+          "length": "31+",
+          "sessions": 318,
+          "errors": 2,
+          "error_rate": 0.006289308176100629
+        }
+      ],
+      "fp_by_length": [
+        {
+          "length": "1\u20135",
+          "sessions": 0,
+          "errors": 0,
+          "error_rate": null
+        },
+        {
+          "length": "6\u201315",
+          "sessions": 20492,
+          "errors": 0,
+          "error_rate": 0.0
+        },
+        {
+          "length": "16\u201320",
+          "sessions": 64266,
+          "errors": 0,
+          "error_rate": 0.0
+        },
+        {
+          "length": "21\u201330",
+          "sessions": 23039,
+          "errors": 1,
+          "error_rate": 4.3404661660662356e-05
+        },
+        {
+          "length": "31+",
+          "sessions": 3848,
+          "errors": 12,
+          "error_rate": 0.0031185031185031187
+        }
+      ],
+      "fn_with_error_event": 1,
+      "fp_with_error_event": 11,
+      "recall_by_anomaly_type": {
+        "5": {
+          "anomalies": 817,
+          "recall": 1.0
+        },
+        "31": {
+          "anomalies": 627,
+          "recall": 1.0
+        },
+        "3": {
+          "anomalies": 607,
+          "recall": 1.0
+        },
+        "0": {
+          "anomalies": 563,
+          "recall": 1.0
+        },
+        "4": {
+          "anomalies": 240,
+          "recall": 1.0
+        },
+        "1": {
+          "anomalies": 199,
+          "recall": 1.0
+        },
+        "21": {
+          "anomalies": 146,
+          "recall": 1.0
+        },
+        "7": {
+          "anomalies": 98,
+          "recall": 1.0
+        },
+        "12": {
+          "anomalies": 30,
+          "recall": 1.0
+        }
+      },
+      "common_fn": [
+        {
+          "sequence": "[E22, E5, E5, E5, E11, E9, E11, E9, E11, E9, E26, E25, E25, E5, E18, E25, E5, E18, E25, E16, E6, E26, E25, E5, E18, E18, E16, E5, E6, E18, E26, E5, E6, E16, E26, E16, E6, E26, E21, E21, E16, E6, E26, E21, E26, E26, E23, E23, E23, E23, E23, E21, E21, E21, E21, E21]",
+          "count": 1
+        },
+        {
+          "sequence": "[E5, E5, E5, E22, E9, E26, E11, E5, E11, E10, E5, E15, E1, E11, E9, E15, E1, E11, E9, E26, E26, E11, E18, E25, E5, E16, E6, E26, E26, E21, E18, E25, E5, E16, E6, E26, E26, E21, E25, E18, E5, E6, E16, E26, E26, E21]",
+          "count": 1
+        }
+      ],
+      "common_fp": [
+        {
+          "sequence": "[E22, E5, E11, E9, E3, E3, E3, E3, E3, E5, E11, E9, E5, E11, E9, E3, E3, E25, E26, E26, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E16, E3, E3, E3, E3, E3, E6, E5, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E18, E26, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E26, E21, E23, E23, E23, E21, E21, E21]",
+          "count": 1
+        },
+        {
+          "sequence": "[E22, E5, E5, E5, E26, E26, E11, E9, E11, E9, E11, E9, E25, E18, E5, E26, E26, E6, E16, E21, E4, E3, E4, E2, E2, E23, E23, E23, E21, E21, E21]",
+          "count": 1
+        },
+        {
+          "sequence": "[E5, E18, E25, E26, E22, E26, E26, E5, E11, E9, E11, E9, E3, E16, E6, E5, E5, E11, E9, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E26, E21, E23, E23, E23, E21, E21, E21]",
+          "count": 1
+        },
+        {
+          "sequence": "[E22, E5, E5, E5, E11, E9, E11, E9, E11, E9, E26, E26, E25, E18, E5, E26, E26, E16, E6, E21, E2, E2, E4, E3, E4, E23, E23, E23, E21, E21, E21]",
+          "count": 1
+        },
+        {
+          "sequence": "[E22, E5, E5, E5, E26, E26, E26, E11, E9, E11, E9, E11, E9, E4, E4, E4, E4, E4, E4, E4, E3, E4, E4, E4, E4, E4, E4, E4, E4, E2, E23, E23, E23, E21, E21, E28, E26, E21]",
+          "count": 1
+        }
+      ],
+      "confident_fn": [
+        {
+          "sequence": "[E22, E5, E5, E5, E11, E9, E11, E9, E11, E9, E26, E25, E25, E5, E18, E25, E5, E18, E25, E16, E6, E26, E25, E5, E18, E18, E16, E5, E6, E18, E26, E5, E6, E16, E26, E16, E6, E26, E21, E21, E16, E6, E26, E21, E26, E26, E23, E23, E23, E23, E23, E21, E21, E21, E21, E21]",
+          "score": 0.061601657420396805
+        },
+        {
+          "sequence": "[E5, E5, E5, E22, E9, E26, E11, E5, E11, E10, E5, E15, E1, E11, E9, E15, E1, E11, E9, E26, E26, E11, E18, E25, E5, E16, E6, E26, E26, E21, E18, E25, E5, E16, E6, E26, E26, E21, E25, E18, E5, E6, E16, E26, E26, E21]",
+          "score": 0.37456855177879333
+        }
+      ],
+      "confident_fp": [
+        {
+          "sequence": "[E22, E5, E5, E5, E26, E26, E11, E9, E11, E9, E11, E9, E25, E18, E5, E26, E26, E6, E16, E21, E4, E3, E4, E2, E2, E23, E23, E23, E21, E21, E21]",
+          "score": 0.9983555674552917
+        },
+        {
+          "sequence": "[E22, E5, E5, E5, E11, E9, E11, E9, E11, E9, E26, E26, E25, E18, E5, E26, E26, E16, E6, E21, E2, E2, E4, E3, E4, E23, E23, E23, E21, E21, E21]",
+          "score": 0.9983555674552917
+        },
+        {
+          "sequence": "[E22, E5, E5, E5, E11, E9, E11, E9, E11, E9, E26, E26, E25, E18, E5, E26, E26, E6, E16, E21, E2, E4, E4, E3, E2, E23, E23, E23, E21, E21, E21]",
+          "score": 0.9983555674552917
+        },
+        {
+          "sequence": "[E22, E5, E5, E5, E26, E26, E11, E9, E11, E9, E11, E9, E25, E18, E5, E26, E6, E16, E26, E21, E4, E3, E4, E2, E23, E23, E23, E21, E21, E21]",
+          "score": 0.9979888200759888
+        },
+        {
+          "sequence": "[E22, E5, E5, E5, E26, E11, E9, E11, E9, E11, E9, E26, E25, E18, E5, E26, E16, E6, E26, E21, E2, E4, E3, E4, E2, E2, E23, E23, E23, E21, E21, E21]",
+          "score": 0.9975700974464417
+        }
+      ],
+      "unseen": {
+        "anomalies_caught": 50,
+        "errors": 2
+      }
+    },
+    "isolation_forest": {
+      "fn": 795,
+      "fp": 404,
+      "fn_by_length": [
+        {
+          "length": "1\u20135",
+          "sessions": 1237,
+          "errors": 0,
+          "error_rate": 0.0
+        },
+        {
+          "length": "6\u201315",
+          "sessions": 29,
+          "errors": 0,
+          "error_rate": 0.0
+        },
+        {
+          "length": "16\u201320",
+          "sessions": 763,
+          "errors": 619,
+          "error_rate": 0.8112712975098296
+        },
+        {
+          "length": "21\u201330",
+          "sessions": 1021,
+          "errors": 176,
+          "error_rate": 0.17238001958863858
+        },
+        {
+          "length": "31+",
+          "sessions": 318,
+          "errors": 0,
+          "error_rate": 0.0
+        }
+      ],
+      "fp_by_length": [
+        {
+          "length": "1\u20135",
+          "sessions": 0,
+          "errors": 0,
+          "error_rate": null
+        },
+        {
+          "length": "6\u201315",
+          "sessions": 20492,
+          "errors": 21,
+          "error_rate": 0.0010247901620144446
+        },
+        {
+          "length": "16\u201320",
+          "sessions": 64266,
+          "errors": 33,
+          "error_rate": 0.0005134908038465129
+        },
+        {
+          "length": "21\u201330",
+          "sessions": 23039,
+          "errors": 73,
+          "error_rate": 0.003168540301228352
+        },
+        {
+          "length": "31+",
+          "sessions": 3848,
+          "errors": 277,
+          "error_rate": 0.07198544698544698
+        }
+      ],
+      "fn_with_error_event": 619,
+      "fp_with_error_event": 231,
+      "recall_by_anomaly_type": {
+        "5": {
+          "anomalies": 817,
+          "recall": 0.2423500611995104
+        },
+        "31": {
+          "anomalies": 627,
+          "recall": 1.0
+        },
+        "3": {
+          "anomalies": 607,
+          "recall": 1.0
+        },
+        "0": {
+          "anomalies": 563,
+          "recall": 0.6873889875666075
+        },
+        "4": {
+          "anomalies": 240,
+          "recall": 1.0
+        },
+        "1": {
+          "anomalies": 199,
+          "recall": 1.0
+        },
+        "21": {
+          "anomalies": 146,
+          "recall": 1.0
+        },
+        "7": {
+          "anomalies": 98,
+          "recall": 1.0
+        },
+        "12": {
+          "anomalies": 30,
+          "recall": 1.0
+        }
+      },
+      "common_fn": [
+        {
+          "sequence": "[E5, E5, E5, E22, E11, E9, E11, E9, E11, E9, E26, E26, E26, E23, E23, E23, E21, E21, E21, E20]",
+          "count": 73
+        },
+        {
+          "sequence": "[E5, E5, E5, E22, E11, E9, E11, E9, E11, E9, E26, E26, E26, E23, E23, E23, E21, E21, E20, E21]",
+          "count": 70
+        },
+        {
+          "sequence": "[E5, E5, E5, E22, E11, E9, E11, E9, E11, E9, E26, E26, E26, E23, E23, E23, E21, E20, E21, E21]",
+          "count": 59
+        },
+        {
+          "sequence": "[E5, E22, E5, E5, E11, E9, E11, E9, E11, E9, E26, E26, E26, E23, E23, E23, E21, E21, E21, E20]",
+          "count": 40
+        },
+        {
+          "sequence": "[E5, E5, E22, E5, E11, E9, E11, E9, E11, E9, E26, E26, E26, E23, E23, E23, E21, E21, E21, E20]",
+          "count": 38
+        }
+      ],
+      "common_fp": [
+        {
+          "sequence": "[E5, E5, E5, E22, E11, E9, E11, E9, E11, E9, E26, E26, E26, E2, E2]",
+          "count": 8
+        },
+        {
+          "sequence": "[E22, E5, E5, E5, E26, E26, E26, E11, E9, E11, E9, E11, E9, E2, E2, E2, E23, E23, E23, E21, E21, E21]",
+          "count": 7
+        },
+        {
+          "sequence": "[E5, E5, E22, E5, E11, E9, E11, E9, E11, E9, E26, E26, E26, E2, E2]",
+          "count": 6
+        },
+        {
+          "sequence": "[E5, E5, E5, E22, E11, E9, E11, E9, E11, E9, E26, E26, E25, E18, E5, E16, E6, E26, E26]",
+          "count": 5
+        },
+        {
+          "sequence": "[E5, E5, E5, E22, E11, E9, E11, E9, E11, E9, E26, E26, E26, E25, E18, E5, E6, E16, E26, E26, E21, E25, E18, E5, E6, E16, E26, E26, E21, E25, E18, E5, E6, E16, E26, E26, E21]",
+          "count": 5
+        }
+      ],
+      "confident_fn": [
+        {
+          "sequence": "[E22, E5, E5, E5, E26, E26, E26, E11, E9, E11, E9, E11, E9, E23, E23, E23, E21, E21, E20, E21]",
+          "score": 0.39417226851934367
+        },
+        {
+          "sequence": "[E5, E5, E22, E5, E11, E9, E11, E9, E11, E9, E26, E26, E26, E23, E23, E23, E21, E21, E20, E21]",
+          "score": 0.39417226851934367
+        },
+        {
+          "sequence": "[E5, E5, E5, E22, E11, E9, E11, E9, E11, E9, E26, E26, E26, E23, E23, E23, E21, E21, E21, E20]",
+          "score": 0.39417226851934367
+        },
+        {
+          "sequence": "[E5, E5, E5, E22, E11, E9, E11, E9, E26, E26, E11, E9, E26, E23, E23, E23, E21, E20, E21, E21]",
+          "score": 0.39417226851934367
+        },
+        {
+          "sequence": "[E5, E22, E5, E5, E11, E9, E26, E11, E9, E11, E9, E26, E26, E23, E23, E23, E21, E21, E21, E20]",
+          "score": 0.39417226851934367
+        }
+      ],
+      "confident_fp": [
+        {
+          "sequence": "[E5, E22, E5, E5, E11, E9, E26, E11, E9, E11, E9, E25, E26, E26, E16, E5, E18, E5, E3, E6, E6, E26, E26, E25, E3, E6, E5, E3, E16, E18, E25, E26, E3, E3, E6, E5, E3, E3, E3, E3, E26, E3, E3, E3, E3, E3, E16, E6, E5, E3, E3, E3, E3, E3, E18, E25, E6, E5, E3, E26, E26, E3, E3, E3, E25, E3, E6, E5, E3, E6, E5, E3, E3, E16, E18, E26, E26, E3, E3, E3, E3, E18, E16, E6, E5, E26, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E21, E21, E3, E3, E3, E3, E3, E3, E3, E3, E4, E4, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E4, E3, E3, E3, E3, E3, E3, E3, E3, E4, E4, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E4, E4, E4, E4, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E4, E4, E4, E4, E4, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E4, E3, E3, E3, E4, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E4, E3, E3, E3, E3, E4, E3, E3, E23, E23, E23, E23, E23, E23, E23, E23, E23, E23, E21, E21, E21, E21, E21, E21, E21, E21, E21, E21]",
+          "score": 0.7917602857371849
+        },
+        {
+          "sequence": "[E26, E22, E26, E26, E5, E11, E9, E5, E11, E9, E5, E11, E9, E18, E25, E26, E26, E3, E6, E5, E6, E5, E16, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E18, E25, E26, E3, E3, E3, E3, E3, E3, E6, E5, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E16, E3, E3, E3, E3, E3, E3, E3, E6, E5, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E18, E25, E26, E26, E3, E3, E3, E6, E5, E3, E16, E6, E5, E3, E3, E3, E3, E18, E25, E26, E26, E6, E5, E6, E5, E16, E2, E26, E21, E23, E23, E23, E23, E23, E23, E23, E23, E23, E23, E21, E21, E21, E21, E21, E21, E21, E21, E21, E21]",
+          "score": 0.7683715317773759
+        },
+        {
+          "sequence": "[E5, E5, E11, E9, E11, E9, E5, E11, E9, E26, E22, E26, E26, E6, E5, E6, E5, E16, E18, E25, E26, E26, E25, E6, E5, E6, E5, E16, E18, E26, E26, E16, E6, E5, E6, E5, E18, E25, E26, E26, E3, E25, E6, E5, E16, E18, E26, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E23, E23, E23, E23, E23, E23, E23, E23, E23, E23, E21, E21, E21, E21, E21, E21, E21, E21, E21, E21]",
+          "score": 0.6924556280498027
+        },
+        {
+          "sequence": "[E5, E5, E5, E22, E11, E9, E11, E9, E11, E9, E26, E26, E26, E25, E18, E5, E6, E16, E26, E26, E21, E25, E18, E5, E16, E6, E26, E26, E21, E2, E25, E18, E5, E16, E6, E26, E26, E21, E2]",
+          "score": 0.6540916798236056
+        },
+        {
+          "sequence": "[E5, E22, E5, E5, E11, E9, E11, E9, E26, E26, E11, E9, E26, E4, E4, E4, E4, E4, E4, E4, E3, E4, E4, E4, E4, E4, E4, E4, E4, E2, E2, E23, E23, E23, E21, E21, E28, E26, E21]",
+          "score": 0.6432417702730125
+        }
+      ],
+      "unseen": {
+        "anomalies_caught": 52,
+        "errors": 10
+      }
+    },
+    "deeplog_lstm": {
+      "fn": 810,
+      "fp": 2415,
+      "fn_by_length": [
+        {
+          "length": "1\u20135",
+          "sessions": 1237,
+          "errors": 573,
+          "error_rate": 0.46321746160064675
+        },
+        {
+          "length": "6\u201315",
+          "sessions": 29,
+          "errors": 0,
+          "error_rate": 0.0
+        },
+        {
+          "length": "16\u201320",
+          "sessions": 763,
+          "errors": 0,
+          "error_rate": 0.0
+        },
+        {
+          "length": "21\u201330",
+          "sessions": 1021,
+          "errors": 53,
+          "error_rate": 0.05190989226248776
+        },
+        {
+          "length": "31+",
+          "sessions": 318,
+          "errors": 184,
+          "error_rate": 0.5786163522012578
+        }
+      ],
+      "fp_by_length": [
+        {
+          "length": "1\u20135",
+          "sessions": 0,
+          "errors": 0,
+          "error_rate": null
+        },
+        {
+          "length": "6\u201315",
+          "sessions": 20492,
+          "errors": 209,
+          "error_rate": 0.01019910208861995
+        },
+        {
+          "length": "16\u201320",
+          "sessions": 64266,
+          "errors": 902,
+          "error_rate": 0.01403541530513802
+        },
+        {
+          "length": "21\u201330",
+          "sessions": 23039,
+          "errors": 986,
+          "error_rate": 0.042796996397413085
+        },
+        {
+          "length": "31+",
+          "sessions": 3848,
+          "errors": 318,
+          "error_rate": 0.08264033264033264
+        }
+      ],
+      "fn_with_error_event": 468,
+      "fp_with_error_event": 928,
+      "recall_by_anomaly_type": {
+        "5": {
+          "anomalies": 817,
+          "recall": 0.9694002447980417
+        },
+        "31": {
+          "anomalies": 627,
+          "recall": 0.6124401913875598
+        },
+        "3": {
+          "anomalies": 607,
+          "recall": 0.45634266886326197
+        },
+        "0": {
+          "anomalies": 563,
+          "recall": 0.6625222024866785
+        },
+        "4": {
+          "anomalies": 240,
+          "recall": 0.9416666666666667
+        },
+        "1": {
+          "anomalies": 199,
+          "recall": 1.0
+        },
+        "21": {
+          "anomalies": 146,
+          "recall": 0.9452054794520548
+        },
+        "7": {
+          "anomalies": 98,
+          "recall": 1.0
+        },
+        "12": {
+          "anomalies": 30,
+          "recall": 1.0
+        }
+      },
+      "common_fn": [
+        {
+          "sequence": "[E5, E22]",
+          "count": 330
+        },
+        {
+          "sequence": "[E5, E5, E22, E7]",
+          "count": 243
+        },
+        {
+          "sequence": "[E22, E5, E5, E5, E26, E26, E26, E11, E9, E11, E9, E11, E9, E3, E3, E4, E3, E3, E4, E3, E4, E3, E23, E23, E23, E21, E21, E20, E21]",
+          "count": 3
+        },
+        {
+          "sequence": "[E5, E5, E22, E5, E11, E9, E11, E9, E26, E26, E26, E11, E9, E3, E3, E4, E25, E5, E18, E16, E6, E26, E26, E21, E25, E5, E18, E6, E16, E26, E26, E21, E3, E3, E4, E23, E23, E23, E21, E21, E21]",
+          "count": 3
+        },
+        {
+          "sequence": "[E22, E5, E5, E5, E26, E26, E26, E11, E9, E11, E9, E11, E9, E3, E3, E4, E3, E3, E4, E3, E3, E4, E23, E23, E23, E21, E21, E20, E21]",
+          "count": 3
+        }
+      ],
+      "common_fp": [
+        {
+          "sequence": "[E5, E5, E5, E22, E11, E9, E11, E9, E9, E26, E26, E26, E11, E23, E23, E23, E21, E21, E21]",
+          "count": 49
+        },
+        {
+          "sequence": "[E5, E5, E5, E22, E11, E9, E11, E11, E9, E9, E26, E26, E26, E23, E23, E23, E21, E21, E21]",
+          "count": 48
+        },
+        {
+          "sequence": "[E5, E5, E5, E22, E11, E11, E9, E9, E11, E9, E26, E26, E26, E23, E23, E23, E21, E21, E21]",
+          "count": 39
+        },
+        {
+          "sequence": "[E5, E5, E5, E22, E11, E9, E11, E9, E11, E9, E26, E26, E26, E25, E18, E5, E6, E16, E26, E26, E21]",
+          "count": 33
+        },
+        {
+          "sequence": "[E22, E5, E5, E5, E26, E26, E26, E11, E9, E11, E11, E9, E9, E23, E23, E23, E21, E21, E21]",
+          "count": 29
+        }
+      ],
+      "confident_fn": [
+        {
+          "sequence": "[E5, E5, E22, E5, E11, E9, E11, E9, E26, E26, E26, E11, E9, E3, E3, E4, E25, E18, E5, E6, E16, E26, E26, E21, E25, E5, E18, E16, E6, E26, E26, E21, E3, E3, E4, E23, E23, E23, E21, E21, E21]",
+          "score": 1.959372878074646
+        },
+        {
+          "sequence": "[E5, E5, E22, E5, E11, E9, E11, E9, E26, E26, E26, E11, E9, E3, E4, E3, E25, E18, E5, E16, E6, E26, E26, E21, E25, E18, E5, E16, E6, E26, E26, E21, E3, E4, E3, E23, E23, E23, E21, E21, E21]",
+          "score": 1.959372878074646
+        },
+        {
+          "sequence": "[E5, E5, E22, E5, E11, E9, E11, E9, E26, E26, E26, E11, E9, E3, E3, E4, E25, E18, E5, E16, E6, E26, E26, E21, E25, E5, E18, E6, E16, E26, E26, E21, E3, E3, E4, E23, E23, E23, E21, E21, E21]",
+          "score": 1.959372878074646
+        },
+        {
+          "sequence": "[E5, E5, E22, E5, E11, E9, E11, E9, E26, E26, E26, E11, E9, E3, E4, E3, E25, E5, E18, E6, E16, E26, E26, E21, E25, E5, E18, E16, E6, E26, E26, E21, E3, E3, E4, E23, E23, E23, E21, E21, E21]",
+          "score": 1.959372878074646
+        },
+        {
+          "sequence": "[E5, E5, E22, E5, E11, E9, E11, E9, E26, E26, E26, E11, E9, E3, E3, E4, E25, E5, E18, E16, E6, E26, E26, E21, E25, E5, E18, E6, E16, E26, E26, E21, E3, E3, E4, E23, E23, E23, E21, E21, E21]",
+          "score": 1.959372878074646
+        }
+      ],
+      "confident_fp": [
+        {
+          "sequence": "[E5, E5, E22, E5, E11, E9, E18, E25, E11, E9, E5, E11, E9, E26, E26, E26, E16, E6, E26, E21]",
+          "score": 14.379895210266113
+        },
+        {
+          "sequence": "[E5, E18, E25, E26, E22, E26, E26, E5, E11, E9, E11, E9, E3, E16, E6, E5, E5, E11, E9, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E3, E26, E21, E23, E23, E23, E21, E21, E21]",
+          "score": 14.218067169189453
+        },
+        {
+          "sequence": "[E5, E5, E5, E9, E22, E11, E9, E11, E9, E11, E26, E26, E26]",
+          "score": 13.123846054077148
+        },
+        {
+          "sequence": "[E5, E5, E5, E9, E22, E11, E9, E11, E9, E11, E26, E26, E26, E23, E23, E23, E21, E21, E21]",
+          "score": 13.123846054077148
+        },
+        {
+          "sequence": "[E5, E11, E9, E5, E11, E9, E5, E11, E9, E26, E26, E22, E18, E25, E5, E16, E6, E26, E26]",
+          "score": 12.934158325195312
+        }
+      ],
+      "unseen": {
+        "anomalies_caught": 47,
+        "errors": 12
+      }
+    }
+  },
+  "overlap": {
+    "fn_both_unsupervised": 1,
+    "fn_only_isolation_forest": 794,
+    "fn_only_deeplog_lstm": 809,
+    "fp_both_unsupervised": 221,
+    "fn_all_four": 0,
+    "fn_both_unsupervised_caught_by_xgboost": 1,
+    "common_fn_both_unsupervised": [
+      {
+        "sequence": "[E22, E5, E5, E5, E11, E9, E26, E26, E11, E9, E11, E9, E25, E5, E18, E6, E16, E26, E26, E21, E23, E23, E23, E21, E21, E21]",
+        "count": 1
+      }
+    ]
+  }
+}

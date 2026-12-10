@@ -115,7 +115,7 @@ values and no duplicate block IDs.
     \hline
   \end{tabular}
   \caption{\label{tab:dataset} Summary of the HDFS\_v1 sessions. Counts agree with
-    \citet{He2016}; length statistics are our own computation.}
+    \citet{He2016}, and length statistics are our own computation.}
 \end{table}
 
 \subsection{Preprocessing}
@@ -124,12 +124,12 @@ Our proposal planned to parse the raw logs into event templates with Drain
 per-block event sequences, so we use those directly. The remaining conversion is handled
 by our own loader functions, which keeps the pipeline simple. The loader (1) joins each
 block's event sequence with its label by block ID, checking the join is exactly
-one-to-one; (2) converts each stored sequence string into a list of integer event IDs;
-(3) drops the \texttt{Type}, \texttt{Latency}, and \texttt{TimeInterval} columns, where
-\texttt{Type} holds the anomaly type that Loghub provides alongside the labels
-\citep{Loghub} and is populated for exactly the anomalous sessions, so using it
-would leak the label, and the other two fall outside our model input (the event sequence
-alone); and (4) encodes labels as 0 (normal) and 1 (anomalous).
+one-to-one, (2) converts each stored sequence string into a list of integer event IDs,
+(3) drops the \texttt{Type}, \texttt{Latency}, and \texttt{TimeInterval} columns, and
+(4) encodes labels as 0 (normal) and 1 (anomalous). \texttt{Type} holds the anomaly type
+that Loghub provides alongside the labels \citep{Loghub} and is populated for exactly the
+anomalous sessions, so using it would leak the label. The other two columns fall outside
+our model input, which is the event sequence alone.
 
 \subsection{Train, Validation, and Test Splits}
 All models share one stratified 70/10/20 train/validation/test split with a 2.93\% anomaly rate. Without stratification, a random split could
@@ -190,8 +190,8 @@ again chosen on the validation set.
 
 \paragraph{Isolation Forest.} Isolation Forest \citep{4781136} is an
 unsupervised method that flags sessions that are unusual compared with the rest of the
-data. It builds random trees that repeatedly split on a random feature and value;
-unusual sessions are isolated after few splits, so a short average path length marks an
+data. It builds random trees that repeatedly split on a random feature and value.
+Unusual sessions are isolated after few splits, so a short average path length marks an
 anomaly. We train scikit-learn's implementation on the $\log(1+x)$ event-count vectors
 of the training split with no labels, and choose the number of trees, subsample size, and
 feature fraction by validation PR-AUC (best: 100 trees, $\texttt{max\_samples}=1.0$, all
@@ -289,7 +289,7 @@ Each model produces a continuous anomaly score. We choose the threshold that giv
 
 \paragraph{Results.} Table~\ref{tab:results} summarizes our results. All models perform better than the majority-class baseline. We also found that the validation and test F1 and PR-AUC scores differ by about 0.01 or less for each of the four models (at most 0.011, for the LSTM's F1), suggesting that the thresholds selected during validation work well on unseen data.
 
-The two supervised models perform best by a large margin. XGBoost reaches an F1 of 0.998 and a PR-AUC of 1.000, slightly ahead of logistic regression (0.993 and 0.997): on the 115,013 test sessions it makes 15 errors, compared with 45 for logistic regression. This suggests that, when labels are available, simply knowing which events occur and how often they appear is enough to distinguish almost all normal and anomalous sessions, and neither model needs to consider event order. The gap between them comes from how the counts relate to anomalies. A healthy block has exactly three replicas, so in the training split only 1.3\% of sessions with exactly three E5 events are anomalous, compared with 100\% of those with one or two and 64\% of those with four. Logistic regression is linear in each count and cannot express this ``exactly three'' pattern, whereas trees can, and most of its errors (39 of 45) are on count vectors it has already seen in training. The gap is small in absolute terms; Section~\ref{sec:significance} tests the larger
+The two supervised models perform best by a large margin. XGBoost reaches an F1 of 0.998 and a PR-AUC of 1.000, slightly ahead of logistic regression (0.993 and 0.997): on the 115,013 test sessions it makes 15 errors, compared with 45 for logistic regression. This suggests that, when labels are available, simply knowing which events occur and how often they appear is enough to distinguish almost all normal and anomalous sessions, and neither model needs to consider event order. The gap between them comes from how the counts relate to anomalies. A healthy block has exactly three replicas, so in the training split only 1.3\% of sessions with exactly three E5 events are anomalous, compared with 100\% of those with one or two and 64\% of those with four. Logistic regression is linear in each count and cannot express this ``exactly three'' pattern, whereas trees can, and most of its errors (39 of 45) are on count vectors it has already seen in training. The gap is small in absolute terms. Section~\ref{sec:significance} tests the larger
 supervised--unsupervised gaps.
 
 \paragraph{Label fraction.} To see how much the labels matter, we retrained both supervised models on 1\%, 10\% and 100\% of the training sessions, sampled so the anomaly rate stays the same (five random draws for the partial fractions, same hyperparameters, threshold re-chosen on the validation set each time). With only 1\% of the labels (4,026 sessions, 118 anomalies), logistic regression and XGBoost already reach F1 of 0.982 and 0.984, and with 10\% they reach 0.988 and 0.995, compared with 0.993 and 0.998 for the full set. Both are far above the best unsupervised model (0.811). One caveat is that the decision threshold is still chosen using all of the validation labels, so these results show how much training labels matter, not the cost of a setting with almost no labels at all.
@@ -371,7 +371,7 @@ Holm--Bonferroni correction so that the family-wise error rate stays at 0.05.
     (LR = logistic regression, XGB = XGBoost, IF = Isolation Forest,
     LSTM = DeepLog LSTM). $n_{\mathrm{sup}}$ ($n_{\mathrm{unsup}}$) is the number of
     sessions where only the supervised (unsupervised) model is correct. $p$-values are
-    Holm-corrected over the four pairs; all are significant at $\alpha=0.05$.}
+    Holm-corrected over the four pairs, and all are significant at $\alpha=0.05$.}
 \end{table}
 
 Table~\ref{tab:mcnemar} shows the results. In every pair the supervised model is right
@@ -382,7 +382,7 @@ that supervised and unsupervised accuracy are the same. This matches the F1 gaps
 Table~\ref{tab:results}: even after tuning Isolation Forest (test F1 0.811), supervised
 models remain clearly ahead. One caveat is that McNemar's test scores overall
 correctness, so with a 2.93\% anomaly rate it is influenced by false alarms on normal
-sessions as well as by missed anomalies; it does not directly test F1 or PR-AUC.
+sessions as well as by missed anomalies. It does not directly test F1 or PR-AUC.
 
 \subsection{Confidence Intervals}
 \label{sec:ci}
@@ -454,6 +454,97 @@ repetition analysis showed that almost every test pattern also appears in traini
 
 \section{Error Analysis}
 \label{sec:error-analysis}
+
+To examine errors systematically, we saved each model's anomaly score for every test
+session and joined the predictions back to the sessions' event sequences. For each model
+we then grouped the missed anomalies (false negatives) and false alarms (false positives)
+by session length, by whether the session contains an exception-type event (a template
+that mentions an exception, failure, error, interruption, or timeout: E4, E7, E8, E10,
+E12, E14, E17, E20, and E29), and by Loghub's anomaly type code. The type code comes from
+the \texttt{Type} column we drop during preprocessing. We use it here only to group
+errors, never as a model input. We also listed the most frequent exact sequences among each
+model's errors, the errors each model was most confident about, and how the errors of
+different models overlap. Figure~\ref{fig:errors-length} summarizes the unsupervised
+models' errors by session length.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/errors_by_length.png}
+  \caption{\label{fig:errors-length} Share of anomalous test sessions missed (top) and of
+    normal test sessions flagged (bottom) by Isolation Forest and the DeepLog LSTM, by
+    session length. The test set has no normal sessions of 1--5 events (n/a). The
+    supervised models make too few errors to show on this scale, and all of their errors
+    are in sessions of 21 or more events.}
+\end{figure}
+
+\paragraph{Supervised models.} Logistic regression makes 45 errors and XGBoost 15, and
+all of them are in sessions with at least 21 events. Of these, 35 and 14, respectively,
+are in the longest sessions (31 or more events). Most false alarms are long normal sessions in
+which the block is read by clients (E3, ``Served block'') and some of those reads fail
+(E4, ``Got exception while serving''): E3 appears in 28 of logistic regression's 29 false
+alarms and E4 in 26, and the same holds for 13 and 11 of XGBoost's 13. Such exception
+events are not a reliable sign of an anomaly on their own: E4 appears in 25{,}206 normal
+test sessions (22.6\% of them), so the models must weigh it against the rest of the
+session, and long sessions, which are rare in training, are where this goes wrong. Both models catch at least 98\% of the anomalies of every frequent anomaly
+type, and they also generalize to new patterns: of the 52 anomalous test sessions whose
+count vector never appears in training, logistic regression catches 49 and XGBoost 50.
+
+\paragraph{Isolation Forest: anomalies with normal-looking counts.} Isolation Forest's
+misses are concentrated in one place: 619 of its 795 missed anomalies have 16--20 events,
+and it misses 81\% of all anomalies of that length (Figure~\ref{fig:errors-length}). These
+sessions follow the normal lifecycle exactly but contain one extra E20 event
+(``Unexpected error trying to delete block \ldots\ BlockInfo not found''). The three most
+frequent missed sequences alone cover 202 sessions, and all have this form, for example
+\texttt{[E5, E5, E5, E22, E11, E9, E11, E9, E11, E9, E26, E26, E26, E23, E23, E23, E21,
+E21, E21, E20]}. E20 is a strong anomaly signal (96\% of the 3{,}733 training sessions
+that contain it are anomalous), but in a count vector it changes a single entry from 0
+to 1, so the session is not isolated any faster than a normal one. As a result, Isolation
+Forest catches only 24\% of anomaly type 5, which the LSTM catches at 97\%. In contrast,
+Isolation Forest catches every anomaly with 1--5 events and all 52 anomalies with unseen
+count vectors, since these look very different from the bulk of the data. Its false
+alarms are mostly the longest normal sessions: 277 of its 404 false alarms have 31 or
+more events, because long sessions are rare and therefore easy to isolate.
+
+\paragraph{DeepLog LSTM: frequent truncated sessions and replica order.} The LSTM's
+misses are almost the reverse. Two short patterns account for 573 of its 810 missed
+anomalies: \texttt{[E5, E22]} (330 sessions) and \texttt{[E5, E5, E22, E7]} (243
+sessions). These are not rare in the training data: they appear 1{,}151 and 886 times,
+always as anomalies, and every training session with 5 or fewer events is anomalous.
+Because the LSTM learns without labels, it treats such frequent patterns as normal,
+including the end-of-session token that follows them and even the exception event E7.
+This is a concrete case of the training contamination described in
+Section~\ref{sec:lstm-impl}: the end-of-session token helps with short sessions only when
+they are rare. On the other side, the LSTM's most frequent false alarms are normal
+sessions in which the events of different replicas arrive interleaved in an unusual
+order, such as a run of \texttt{E11, E9, E11, E11, E9, E9} in place of three
+\texttt{E11, E9} pairs. A small change in
+order makes one next event improbable, and since the session score is the single most
+surprising event, one such event is enough to flag the session. This becomes more common
+as sessions get longer: the LSTM flags 1.0\% of normal sessions with 6--15 events but
+8.3\% of those with 31 or more, and it also misses 58\% of anomalies in that longest
+group.
+
+\paragraph{How the models' errors differ.} The two unsupervised models fail on almost
+completely different anomalies: of the 795 anomalies Isolation Forest misses and the 810
+the LSTM misses, only one is missed by both, and no anomaly is missed by all four models.
+Isolation Forest is good at sessions whose event counts are unusual, while the LSTM is
+good at sessions with an unexpected event in an otherwise normal sequence. A simple
+combination that flags a session when either model does catches 3{,}367 of the 3{,}368
+anomalies (recall 0.9997), but it also keeps both models' false alarms (2{,}598 in total),
+so its F1 of 0.722 is below Isolation Forest alone. The supervised models avoid both
+failure modes because the labels tell them that a single E20, or a frequent short
+session, is anomalous.
+
+\paragraph{What we would do next.} The errors point to specific fixes. For the LSTM, the
+main problem is anomalies in the training data, so we would remove frequent anomalous
+patterns before training, for example by training only on sessions labelled normal as the
+original DeepLog does \citep{Du2017deeplog}, which requires a small labelled sample. To
+reduce its false alarms on long sessions, the session score could use more than the
+single most surprising event, such as the number of improbable events. For Isolation
+Forest, a feature that marks the presence of rare events would let a single E20 stand
+out. Finally, since the two unsupervised models make nearly disjoint errors, a
+combination that is tuned on the validation set, such as averaging their score ranks,
+could keep most of the recall of the simple combination without all of its false alarms.
 
 
 
