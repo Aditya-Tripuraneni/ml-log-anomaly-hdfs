@@ -153,7 +153,7 @@ Each block session is represented in one of two ways, depending on the model. In
 
 Some events can occur many times in the same session, especially when a block is read repeatedly, which makes the raw counts highly skewed. To reduce this effect, we apply $\log(1+x)$ to each count before training logistic regression and Isolation Forest. XGBoost uses the raw counts, because decision trees split on thresholds and are not affected by this rescaling. The main drawback of this representation is that it only captures how often events occur and completely ignores their order. This is one reason we also use an LSTM-based model.
 
-\paragraph{Ordered event sequences.} The DeepLog-style LSTM \citep{Du2017deeplog} uses the events in their original order. Each event type seen in the training data is assigned an integer token, along with an additional token for events that were never seen during training. The model is trained to predict the next event in a session. For each event, the previous 10 events are used as the input window and the current event is used as the target. At the beginning of a session, shorter windows are left-padded with a padding token.
+\paragraph{Ordered event sequences.} The DeepLog-style LSTM \citep{Du2017deeplog} uses the events in their original order. Each event type seen in the training data is assigned an integer token, along with an additional token for events that were never seen during training. The model is trained to predict the next event in a session. For each event, the previous 20 events are used as the input window and the current event is used as the target. At the beginning of a session, shorter windows are left-padded with a padding token. The window length is the main way we varied the LSTM's input, since it decides how much of the session's history the model can see. We tried windows of 5, 10, and 20 events and kept 20, which covers a typical session (median 19 events) in full, including all three repetitions of the replica events (Section~\ref{sec:lstm-impl}).
 
 We also add an end-of-session token to every sequence so that the model can learn when a normal session is expected to stop. This is important for unusually short sessions such as \texttt{[E22, E5]}, where the events themselves may look normal even though the session ends too early. Each token is mapped to a 16-dimensional embedding that is learned together with the LSTM, allowing the model to learn its own representation of the event types rather than relying on manually designed features.
 
@@ -198,11 +198,31 @@ feature fraction by validation PR-AUC (best: 100 trees, $\texttt{max\_samples}=1
 features). Labels are used only afterwards, for the F1 threshold on validation and for
 evaluation.
 
-\paragraph{DeepLog-style LSTM.} The LSTM (input described in Section~\ref{sec:features}) has
-two stacked layers with hidden size 64 and is trained to predict each next event, including
-the end-of-session token. The loss is cross-entropy over the next event, optimized with Adam
-(learning rate $10^{-3}$, batch size 1024) for 10 epochs on 50,000 training sessions, during
-which the training loss fell from 0.545 to 0.253.
+\paragraph{DeepLog-style LSTM.}\label{sec:lstm-impl} The LSTM (input described in
+Section~\ref{sec:features}) reads the embedded window of previous events and outputs a
+probability for each possible next event, including the end-of-session token. It is
+trained without labels to predict each next event. The loss is cross-entropy over the next
+event, optimized with Adam (learning rate $10^{-3}$, batch size 1024) for 10 epochs.
+
+In the progress report, the LSTM used untuned settings (a window of 10 and two layers with
+hidden size 64) and was trained on a random subset of 50,000 sessions, because training on
+a laptop CPU was slow. For the final model we trained on a GPU (one NVIDIA H100), which let
+us use all 402,541 training sessions and tune the model. We tried windows of 5, 10, and 20
+events, hidden sizes of 32, 64, and 128, and one or two layers (18 settings), and kept the
+setting with the highest validation PR-AUC: a window of 20 and a single layer with hidden
+size 128. It trains in 182 seconds, during which the training loss falls from 0.280 to
+0.244.
+
+This search also works as an ablation. The window length matters most: all six settings
+with a window of 5 reach a validation PR-AUC of only 0.37--0.40, compared with 0.47--0.51
+for windows of 10 and 20. A likely reason is that with only 5 events of history, the model
+often cannot tell which replica an event belongs to, and so cannot judge whether the next
+event is expected. The
+hidden size matters much less (within about 0.04 for a fixed window), and a second layer
+did not help: for windows of 10 and 20 it was worse in five of six settings and tied in the
+sixth, and its largest gain anywhere was 0.005. Compared with the progress-report model,
+the tuned LSTM improves validation PR-AUC from 0.469 to 0.505 and test F1 from 0.553 to
+0.613.
 
 \paragraph{Issues encountered.} Most of our difficulties come from the properties of the
 dataset. First, HDFS is extremely repetitive. \citet{Landauer2024} report
@@ -217,8 +237,10 @@ as a guarantee for new logs. Second, anomalies are rare (2.93\%), which led us t
 weights, F1 thresholds tuned on validation, and PR-AUC instead of accuracy. Third, the
 unsupervised models never see labels by design, so they cannot filter out the roughly
 3\% of anomalous sessions in their training data. Finally, the LSTM is our most expensive
-model, so we trained it on a random subset of 50,000 sessions (272 seconds). It saw only 28
-of the 29 event types, and an event type it has never seen is treated as highly surprising.
+model. On a laptop CPU, training even on a 50,000-session subset took 272 seconds, and that
+subset happened to miss one of the 29 event types, which the model then treated as highly
+surprising. Moving training to a shared GPU server solved both problems: the final LSTM
+trains on the full training split and sees all 29 event types.
 
 
 \section{Results and Evaluation}
@@ -230,7 +252,7 @@ We use the validation set to choose hyperparameters and decision thresholds, the
 
 \paragraph{Metrics.} Since only 2.93\% of sessions are anomalous, accuracy alone would be misleading. A model that predicts every session as normal would already achieve about 97.1\% accuracy without detecting a single anomaly. As in the progress report, we therefore keep precision, recall, and F1 on the anomalous class, plus the area under the precision--recall curve (PR-AUC) from average precision. These metrics were adequate for the comparison and we did not change them. PR-AUC measures how well a model ranks anomalous sessions above normal ones across thresholds and is more useful than ROC-AUC when the classes are highly imbalanced \citep{Saito2015}.
 
-Each model produces a continuous anomaly score. We choose the threshold that gives the highest F1 on the validation set and use that same threshold for testing. For logistic regression, we also tested regularization strengths $C$ from $\{10^{-2},\dots,10^{3}\}$ and selected $C=100$ based on validation PR-AUC. For XGBoost, we tested tree depths of 3, 6, and 9 with 100 or 300 trees and selected depth 6 with 300 trees in the same way. For the LSTM, we calculate a session's anomaly score using the largest $-\log p$ assigned to any of its actual next events. This means an event that the model considers highly unlikely can cause the session to be flagged as anomalous, similar to the probability cutoff used in DeepLog.
+Each model produces a continuous anomaly score. We choose the threshold that gives the highest F1 on the validation set and use that same threshold for testing. For logistic regression, we also tested regularization strengths $C$ from $\{10^{-2},\dots,10^{3}\}$ and selected $C=100$ based on validation PR-AUC. For XGBoost, we tested tree depths of 3, 6, and 9 with 100 or 300 trees and selected depth 6 with 300 trees in the same way. For the LSTM, we tested windows of 5, 10, and 20 events, hidden sizes of 32, 64, and 128, and one or two layers, and selected a window of 20 with one layer of size 128. We calculate a session's anomaly score using the largest $-\log p$ assigned to any of its actual next events. This means an event that the model considers highly unlikely can cause the session to be flagged as anomalous, similar to the probability cutoff used in DeepLog.
 
 \paragraph{Baseline.} As a simple baseline, we use a majority-class predictor that labels every session as normal. Since it never predicts an anomaly, both its recall and F1 are zero. Its PR-AUC is also equal to the proportion of anomalous sessions in the dataset, which is 0.029.
 
@@ -250,7 +272,7 @@ Each model produces a continuous anomaly score. We choose the threshold that giv
         \multicolumn{5}{@{}l}{\emph{Unsupervised}} \\
         Isolation Forest & 0.864 & 0.764 & 0.811 & 0.830 \\
         DeepLog LSTM & 0.514 & 0.760 & 0.613 & 0.506 \\
-        \quad top-$k$ rule ($k{=}5$) & 0.478 & 0.131 & 0.205 & 0.107 \\
+        \quad top-$k$ rule ($k{=}5$) & 0.475 & 0.100 & 0.165 & 0.097 \\
         \hline
     \end{tabular}
     \caption{\label{tab:results} Test-set precision (P), recall (R), F1, and PR-AUC on the anomalous class. Thresholds were chosen on validation.}
@@ -265,14 +287,14 @@ Each model produces a continuous anomaly score. We choose the threshold that giv
     \caption{\label{fig:confusion} Test-set confusion matrices (115,013 sessions) for the two supervised models (top: logistic regression, XGBoost) and the two unsupervised models (bottom: Isolation Forest, DeepLog LSTM), at the thresholds chosen on validation. Each cell shows the number of sessions and its share of the actual class (row), so the rare anomalous row stays readable next to the large normal row.}
 \end{figure*}
 
-\paragraph{Results.} Table~\ref{tab:results} summarizes our results so far. All models perform better than the majority-class baseline. We also found that the validation and test F1 and PR-AUC scores differ by less than 0.01 for each of the four models (the top-$k$ variant differs by about 0.02 in F1), suggesting that the thresholds selected during validation work well on unseen data.
+\paragraph{Results.} Table~\ref{tab:results} summarizes our results. All models perform better than the majority-class baseline. We also found that the validation and test F1 and PR-AUC scores differ by about 0.01 or less for each of the four models (at most 0.011, for the LSTM's F1), suggesting that the thresholds selected during validation work well on unseen data.
 
 The two supervised models perform best by a large margin. XGBoost reaches an F1 of 0.998 and a PR-AUC of 1.000, slightly ahead of logistic regression (0.993 and 0.997): on the 115,013 test sessions it makes 15 errors, compared with 45 for logistic regression. This suggests that, when labels are available, simply knowing which events occur and how often they appear is enough to distinguish almost all normal and anomalous sessions, and neither model needs to consider event order. The gap between them comes from how the counts relate to anomalies. A healthy block has exactly three replicas, so in the training split only 1.3\% of sessions with exactly three E5 events are anomalous, compared with 100\% of those with one or two and 64\% of those with four. Logistic regression is linear in each count and cannot express this ``exactly three'' pattern, whereas trees can, and most of its errors (39 of 45) are on count vectors it has already seen in training. The gap is small in absolute terms; Section~\ref{sec:significance} tests the larger
 supervised--unsupervised gaps.
 
 \paragraph{Label fraction.} To see how much the labels matter, we retrained both supervised models on 1\%, 10\% and 100\% of the training sessions, sampled so the anomaly rate stays the same (five random draws for the partial fractions, same hyperparameters, threshold re-chosen on the validation set each time). With only 1\% of the labels (4,026 sessions, 118 anomalies), logistic regression and XGBoost already reach F1 of 0.982 and 0.984, and with 10\% they reach 0.988 and 0.995, compared with 0.993 and 0.998 for the full set. Both are far above the best unsupervised model (0.811). One caveat is that the decision threshold is still chosen using all of the validation labels, so these results show how much training labels matter, not the cost of a setting with almost no labels at all.
 
-\paragraph{Cross-validation.} We ran 5-fold stratified cross-validation for logistic regression, XGBoost, and Isolation Forest over the training and validation sessions combined (460,048 sessions), leaving the test set untouched. In each fold the vocabulary and model are fitted on part of the remaining folds, the decision threshold is chosen on a separate stratified ninth of them, and the held-out fold is scored once, using the hyperparameters chosen earlier on the validation set. XGBoost reaches an F1 of $0.998 \pm 0.0004$ and a PR-AUC of $1.000$ (mean $\pm$ standard deviation across folds), compared with $0.991 \pm 0.003$ and $0.995 \pm 0.001$ for logistic regression and $0.802 \pm 0.002$ and $0.805 \pm 0.003$ for Isolation Forest. XGBoost has the higher F1 in all five folds, and its worst fold (0.9976) is better than logistic regression's best (0.9926), so the supervised ranking does not depend on the particular split. Isolation Forest stays well below both supervised models in every fold (best fold 0.805). These numbers match the single split (0.993 for logistic regression, 0.998 for XGBoost, 0.811 for Isolation Forest). A wider random search over 40 XGBoost settings (learning rate, depth, number of trees, and row and column subsampling) improved the validation PR-AUC only from 0.99990 to 0.99996 and removed one test error, so we kept the original model.
+\paragraph{Cross-validation.} We ran 5-fold stratified cross-validation for all four models over the training and validation sessions combined (460,048 sessions), leaving the test set untouched. In each fold the vocabulary and model are fitted on part of the remaining folds, the decision threshold is chosen on a separate stratified ninth of them, and the held-out fold is scored once, using the hyperparameters chosen earlier on the validation set. XGBoost reaches an F1 of $0.998 \pm 0.0004$ and a PR-AUC of $1.000$ (mean $\pm$ standard deviation across folds), compared with $0.991 \pm 0.003$ and $0.995 \pm 0.001$ for logistic regression and $0.802 \pm 0.002$ and $0.805 \pm 0.003$ for Isolation Forest. XGBoost has the higher F1 in all five folds, and its worst fold (0.9976) is better than logistic regression's best (0.9926), so the supervised ranking does not depend on the particular split. Isolation Forest stays well below both supervised models in every fold (best fold 0.805). These numbers match the single split (0.993 for logistic regression, 0.998 for XGBoost, 0.811 for Isolation Forest). The LSTM, with its tuned setting, is the least stable model. It reaches an F1 of $0.555 \pm 0.020$ and a PR-AUC of $0.450 \pm 0.024$, lower than on the single split (0.613 and 0.506), which suggests that our fixed split happens to be a favourable one for it. Its chosen threshold also varies a lot between folds. In four folds the threshold is low, giving a recall of 0.90--0.96 at a precision near 0.40, while in the fifth it is higher, giving a recall of only 0.50 at a precision of 0.55. Many anomalous and normal sessions receive similar LSTM scores, so a small change in the threshold moves many sessions from one side to the other. Even so, the LSTM's best fold (F1 0.579) is well below Isolation Forest's worst (0.799), so Isolation Forest remains the stronger unsupervised model in every fold. A wider random search over 40 XGBoost settings (learning rate, depth, number of trees, and row and column subsampling) improved the validation PR-AUC only from 0.99990 to 0.99996 and removed one test error, so we kept the original model.
 
 Among the unsupervised models, Isolation Forest achieves an F1 of 0.811 after a
 validation search over the number of trees, subsample size, and feature fraction
@@ -284,23 +306,23 @@ normal sessions, making them difficult to separate using count-based features al
 The DeepLog LSTM reaches an F1 of 0.613 (precision 0.514, recall 0.760). Looking more
 closely at its mistakes, we found that many missed anomalies are short, incomplete
 sessions such as \texttt{[E22, E5]}. These patterns appear repeatedly in the dataset,
-and since the unsupervised models are trained without removing the roughly 3\% of
-sessions that are anomalous (Isolation Forest on all 402,541 training sessions, the
-LSTM on a random subset of 50,000), the LSTM can learn to treat them as normal. On the
+and since the unsupervised models are trained on all 402,541 training sessions without
+removing the roughly 3\% that are anomalous, the LSTM can learn to treat them as normal. On the
 other hand, many of its false positives are longer normal sessions where events from
 different replicas appear in an unusual order.
 
 We also compared our probability-based anomaly score with the original DeepLog top-$k$
 approach, which flags a session when the actual next event is not among the model's top
-$k$ predictions. With $k=5$, this approach performs much worse, reaching an F1 of only
-0.205 compared with 0.613 for our probability-based score. We found that some rare error
+$k$ predictions. With $k=5$ (chosen on validation), this approach performs much worse, reaching an F1 of
+only 0.165 compared with 0.613 for our probability-based score. We found that some rare error
 events still appear among the top few predictions, even when their predicted
 probabilities are low. The top-$k$ method therefore misses them, while the
 probability-based score can still identify them as unusual.
 
-Adding the end-of-session token also made a noticeable difference. When we removed it,
-the LSTM's validation F1 dropped from 0.561 to 0.500, and its PR-AUC fell from 0.469 to
-0.353. This suggests that learning when a session should end helps the model detect
+Adding the end-of-session token also made a noticeable difference. We measured this
+ablation on the progress-report version of the LSTM (window 10, 50,000 training sessions)
+and did not repeat it for the tuned model. When we removed the token, validation F1
+dropped from 0.561 to 0.500, and PR-AUC fell from 0.469 to 0.353. This suggests that learning when a session should end helps the model detect
 incomplete sequences that might otherwise look normal.
 
 Figure~\ref{fig:confusion} shows how each model's errors are split. Of the 3,368
@@ -311,7 +333,7 @@ anomalies at the cost of 2,415 false alarms. Isolation Forest is therefore the s
 unsupervised detector here, while the LSTM still trades many false alarms for its
 recall.
 
-Overall, our results so far show a clear advantage for supervised learning on this
+Overall, our results show a clear advantage for supervised learning on this
 split of the HDFS dataset. Both supervised models perform particularly well using only
 event counts, while the unsupervised models struggle with anomalies that resemble
 normal sessions. Even the strongest unsupervised model, Isolation Forest, falls behind
@@ -361,6 +383,53 @@ Table~\ref{tab:results}: even after tuning Isolation Forest (test F1 0.811), sup
 models remain clearly ahead. One caveat is that McNemar's test scores overall
 correctness, so with a 2.93\% anomaly rate it is influenced by false alarms on normal
 sessions as well as by missed anomalies; it does not directly test F1 or PR-AUC.
+
+\subsection{Confidence Intervals}
+\label{sec:ci}
+
+McNemar's test tells us whether two models differ, but not how large the difference is in
+F1 or PR-AUC. To show this, we also report 95\% confidence intervals for both metrics,
+computed with a bootstrap over the test set. We draw 1{,}000 new test sets by sampling
+the 115{,}013 test sessions with replacement, recompute both metrics on each, and take the
+2.5th and 97.5th percentiles as the interval. Each model keeps the threshold it chose on
+validation, so the interval only reflects which sessions happen to be in the test set.
+Normal and anomalous sessions are sampled separately, so every resample keeps the 2.93\%
+anomaly rate. For the gap between a supervised and an unsupervised model, both models are
+scored on the same resampled sessions each time, since they are also compared on the same
+test set.
+
+\begin{table}[t]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lcc@{}}
+    \hline
+    \textbf{Model} & \textbf{F1} & \textbf{PR-AUC} \\
+    \hline
+    LR   & 0.993 [0.991, 0.995] & 0.997 [0.996, 0.999] \\
+    XGB  & 0.998 [0.997, 0.999] & 1.000 [1.000, 1.000] \\
+    IF   & 0.811 [0.801, 0.821] & 0.830 [0.818, 0.842] \\
+    LSTM & 0.613 [0.602, 0.624] & 0.506 [0.490, 0.524] \\
+    \hline
+    \multicolumn{3}{@{}l}{\emph{Paired difference (supervised $-$ unsupervised)}} \\
+    LR $-$ IF    & 0.182 [0.172, 0.193] & 0.167 [0.156, 0.179] \\
+    LR $-$ LSTM  & 0.380 [0.369, 0.392] & 0.491 [0.473, 0.507] \\
+    XGB $-$ IF   & 0.187 [0.176, 0.197] & 0.170 [0.158, 0.182] \\
+    XGB $-$ LSTM & 0.384 [0.373, 0.396] & 0.494 [0.476, 0.510] \\
+    \hline
+  \end{tabular}
+  \caption{\label{tab:ci} Test-set point estimates with 95\% bootstrap confidence
+    intervals (1{,}000 stratified resamples, thresholds fixed from validation).
+    Abbreviations as in Table~\ref{tab:mcnemar}.}
+\end{table}
+
+Table~\ref{tab:ci} shows the results. The supervised models' F1 intervals are narrow
+(about $\pm 0.002$), while the unsupervised models' intervals are about five times wider
+(about $\pm 0.01$), because their many errors make the metrics depend more on which
+sessions are sampled. None of the supervised--unsupervised gaps comes close to zero: even
+the smallest, between XGBoost and Isolation Forest, has a lower bound of 0.176 in F1 and
+0.158 in PR-AUC. The intervals of Isolation Forest and the LSTM do not overlap either.
+Together with the McNemar tests, this shows that the supervised models are not only
+significantly better but better by a large margin.
 
 
 \section{Progress}
